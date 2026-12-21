@@ -43,7 +43,7 @@ code{font:13px var(--mono);background:none;border:1px solid var(--line2);border-
 .step p.dim{color:var(--muted);font-size:14px}
 .h{font:600 14px var(--sans);color:var(--accent);margin:24px 0 9px;letter-spacing:.02em}
 .h:first-of-type{margin-top:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px}
 .mblock{margin:12px 0 6px;overflow-x:auto}
 .mblock>figcaption{font:12.5px var(--mono);color:var(--muted);margin:0 0 7px;letter-spacing:.02em}
 table.m{border-collapse:collapse;font:13.5px var(--mono);font-variant-numeric:tabular-nums}
@@ -78,7 +78,8 @@ table.heat td.mask{color:#b6ac9d;background:repeating-linear-gradient(45deg,#f4e
 select{font:14px var(--sans);padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--ink)}
 select:hover{border-color:#c9beb0}
 .ctrl{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin:16px 0 8px;padding:16px 18px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
-.ctrl .field{display:flex;align-items:center;gap:10px;font-size:14px}
+.ctrl .field{display:flex;align-items:center;gap:10px;font-size:14px;min-width:0;flex-wrap:wrap}
+.field input[type=range]{min-width:0;flex:1 1 120px;max-width:100%}
 .ctrl .field span{color:var(--muted)}
 input[type=range]{width:158px;accent-color:var(--accent)}
 .ctrl output{font:600 14px var(--mono);min-width:42px;text-align:right}
@@ -176,15 +177,32 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 .foot-in .sep{color:var(--line);margin:0 9px}
 .foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
 .foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+@media (max-width:1100px){
+  /* table.cur 的固有最小宽度约 700px，中等屏幕下会顶破正文列，改为可横向滚动 */
+  table.cur,table.map{display:block;overflow-x:auto;max-width:100%}
+}
+@media (max-width:980px){
+  .layout{grid-template-columns:200px minmax(0,1fr);gap:32px}
+}
 @media (max-width:880px){
   .wrap{padding:0 20px}
-  .layout{grid-template-columns:1fr;gap:22px}
+  /* 关键：1fr 的隐含下限是 min-content，矩阵表会把整列撑到几千像素，
+     导致整页横向溢出。minmax(0,1fr) 允许列收缩到比内容更窄。 */
+  .layout{grid-template-columns:minmax(0,1fr);gap:22px}
+  main{min-width:0}
   .side{position:static;order:2}
   .side ol{display:flex;flex-wrap:wrap;gap:4px;border-left:none}
   .side a{border-left:none;border-bottom:2px solid transparent;padding:5px 9px;margin:0}
   .side a.on{border-left:none;border-bottom-color:var(--accent)}
   .top h1{font-size:30px}
-  .step{padding:20px}
+  .step{padding:20px;min-width:0}
+  /* 宽表格改为块级 + 横向滚动，避免撑破布局 */
+  table.m,table.heat,table.mini,table.cur,table.map{display:block;overflow-x:auto;max-width:100%}
+  .formula{overflow-x:auto}
+  /* 极窄屏下，含长数字串的段落无法断行会顶破布局，允许在任意位置断 */
+  .step p,.step li{overflow-wrap:anywhere}
+  /* 概率分布行在小屏收紧列宽 */
+  .prow{grid-template-columns:26px 54px minmax(0,1fr) 46px 34px;gap:5px;font-size:12px}
 }
 </style>
 </head>
