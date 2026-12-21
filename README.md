@@ -4,7 +4,7 @@
 
 ## 看这个页面
 
-打开 <https://lu-jiawan.github.io/llm-forward-pass/>
+打开 <http://47.103.189.16/>
 
 ## 页面里有什么
 
