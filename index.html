@@ -171,12 +171,9 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 .hcscore b{color:var(--accent);font:600 17px var(--mono)}
 .hc-bar{height:6px;background:#efe9de;border-radius:99px;overflow:hidden;margin-top:9px}
 .hc-bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .25s}
-.foot{border-top:1px solid var(--line);padding:24px 0 36px}
-.foot-in{display:flex;flex-wrap:wrap;align-items:center;gap:9px 12px;font:12.5px var(--mono);color:var(--muted);letter-spacing:.02em}
-.foot-ico{width:16px;height:16px;display:block;border-radius:4px;flex-shrink:0}
-.foot-name{color:#3a352e;font-weight:600}
-.foot .sep{color:var(--line)}
-.foot-links{margin-left:auto;display:flex;flex-wrap:wrap;gap:18px}
+.foot{border-top:1px solid var(--line);padding:22px 0 34px}
+.foot-in{font:12.5px var(--mono);color:var(--muted);letter-spacing:.02em;text-align:center}
+.foot-in .sep{color:var(--line);margin:0 9px}
 .foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
 .foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 @media (max-width:880px){
@@ -198,7 +195,7 @@ ol.tests .ans{color:var(--muted);font-size:14px}
     <p class="eyebrow">微缩模型· 前向传播</p>
     <h1>大模型如何预测出下一个字</h1>
     <p class="lede">下面这一整条链路，就是大模型回答里的每一步：<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构放大到几千维、几十层。</p>
-    <p class="byline">作者 <b>liuliu</b><span class="sep">,</span><b>AI</b></p>
+    <p class="byline">作者 <b>liuliu, AI</b></p>
   </div>
 </header>
 
@@ -209,17 +206,7 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 
 <footer class="foot">
   <div class="wrap">
-    <div class="foot-in">
-      <img class="foot-ico" id="footico" alt="">
-      <span class="foot-name">微缩模型 · 前向传播</span>
-      <span class="sep">|</span>
-      <span>© 2026 lu-jiawan</span>
-      <nav class="foot-links">
-        <a href="https://github.com/lu-jiawan/llm-forward-pass">源码</a>
-        <a href="https://github.com/lu-jiawan/llm-forward-pass/blob/main/LICENSE">MIT 许可证</a>
-        <a href="#top">回到顶部</a>
-      </nav>
-    </div>
+    <p class="foot-in">© 2026 lu-jiawan<span class="sep">·</span><a href="https://github.com/lu-jiawan/llm-forward-pass">源码</a><span class="sep">·</span><a href="https://github.com/lu-jiawan/llm-forward-pass/blob/main/LICENSE">MIT</a></p>
   </div>
 </footer>
 
@@ -2564,8 +2551,6 @@ function setActive(){
   (cur||links[0]).classList.add("on");
 }
 window.addEventListener("scroll",setActive,{passive:true});
-
-document.getElementById("footico").src=document.getElementById("fav").href;
 
 render();
 </script>
