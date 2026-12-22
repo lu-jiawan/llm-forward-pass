@@ -43,7 +43,7 @@ code{font:13px var(--mono);background:none;border:1px solid var(--line2);border-
 .step p.dim{color:var(--muted);font-size:14px}
 .h{font:600 14px var(--sans);color:var(--accent);margin:24px 0 9px;letter-spacing:.02em}
 .h:first-of-type{margin-top:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:20px}
+.grid2{display:grid;gap:20px}
 .mblock{margin:12px 0 6px;overflow-x:auto}
 .mblock>figcaption{font:12.5px var(--mono);color:var(--muted);margin:0 0 7px;letter-spacing:.02em}
 table.m{border-collapse:collapse;font:13.5px var(--mono);font-variant-numeric:tabular-nums}
@@ -53,8 +53,8 @@ table.m td{padding:4px 8px;text-align:right;border-top:1px solid var(--line2);wh
 table.m tr:first-child td{border-top:none}
 table.m.vocab th,table.m.vocab td{text-align:center;font:13.5px var(--mono);padding:4px 10px}
 table.m.vocab th.rh{text-align:left;padding-right:14px}
-td.click{cursor:pointer;text-decoration:underline dotted #c9beb0;text-underline-offset:3px}
-td.click:hover{background:var(--accent2);text-decoration-color:var(--accent)}
+td.click{cursor:pointer;text-decoration:underline dotted #b5766a;text-decoration-thickness:1.5px;text-underline-offset:4px}
+td.click:hover{background:var(--accent2);text-decoration-color:var(--accent);text-decoration-thickness:2px}
 td.mask{color:#c0b7a8;background:repeating-linear-gradient(45deg,var(--panel2),var(--panel2) 4px,#f4efe6 4px,#f4efe6 8px)}
 table.heat{border-collapse:separate;border-spacing:3px;font:13px var(--mono);font-variant-numeric:tabular-nums}
 table.heat th{font:12px var(--mono);color:#9a9184;font-weight:400;text-align:center;padding:3px}
@@ -91,8 +91,8 @@ input[type=range]{width:158px;accent-color:var(--accent)}
 .plog{color:var(--muted);text-align:right}
 .pbar{height:10px;background:#efe9de;border-radius:99px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .18s}
-.ppct{text-align:right;font-variant-numeric:tabular-nums;cursor:pointer;text-decoration:underline dotted #c9beb0;text-underline-offset:3px}
-.ppct:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.ppct{text-align:right;font-variant-numeric:tabular-nums;cursor:pointer;text-decoration:underline dotted #b5766a;text-decoration-thickness:1.5px;text-underline-offset:4px}
+.ppct:hover{color:var(--accent);text-decoration-color:var(--accent);text-decoration-thickness:2px}
 .ppct.on{color:var(--accent);text-decoration-style:solid;text-decoration-color:var(--accent)}
 .tag{font:11px var(--mono);color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:1px 5px;text-align:center}
 .btn{font:14px var(--sans);padding:8px 17px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;cursor:pointer}
@@ -177,10 +177,18 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 .foot-in .sep{color:var(--line);margin:0 9px}
 .foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
 .foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
-@media (max-width:1100px){
-  /* table.cur 的固有最小宽度约 700px，中等屏幕下会顶破正文列，改为可横向滚动 */
-  table.cur,table.map{display:block;overflow-x:auto;max-width:100%}
-}
+/* 矩阵表和对比表的字号跟着所在的正文列宽度走（cqw = 容器宽度的 1%），
+   窄屏自动缩小到放得下，不再靠横向滚动条兜底。
+   .step 是容器：桌面 8 列表约需 607px，1280 以下正文列不够，就按比例缩。 */
+.step{container-type:inline-size}
+table.m{font-size:clamp(10px,1.9cqw,13.5px)}
+table.m th{padding:.22em .5em}
+table.m td{padding:.3em .5em}
+table.cur{font-size:clamp(10px,1.8cqw,14px)}
+table.cur th,table.cur td{padding:.42em .65em}
+/* 并排双表（第 1 步 wte/wpe、第 9 步 W1/W2）：每列窄于 620px 就改成上下排列，
+   否则两列各自只有 ~350px，任何能看清的字号都塞不下 10 列。 */
+.grid2{grid-template-columns:repeat(auto-fit,minmax(min(620px,100%),1fr))}
 @media (max-width:980px){
   .layout{grid-template-columns:200px minmax(0,1fr);gap:32px}
 }
@@ -196,13 +204,15 @@ ol.tests .ans{color:var(--muted);font-size:14px}
   .side a.on{border-left:none;border-bottom-color:var(--accent)}
   .top h1{font-size:30px}
   .step{padding:20px;min-width:0}
-  /* 宽表格改为块级 + 横向滚动，避免撑破布局 */
-  table.m,table.heat,table.mini,table.cur,table.map{display:block;overflow-x:auto;max-width:100%}
   .formula{overflow-x:auto}
   /* 极窄屏下，含长数字串的段落无法断行会顶破布局，允许在任意位置断 */
   .step p,.step li{overflow-wrap:anywhere}
   /* 概率分布行在小屏收紧列宽 */
   .prow{grid-template-columns:26px 54px minmax(0,1fr) 46px 34px;gap:5px;font-size:12px}
+}
+/* 手机竖屏（正文列 < 600px）连最小字号也放不下，这两类宽表退回横向滚动 */
+@media (max-width:620px){
+  table.m,table.heat,table.mini,table.cur,table.map{display:block;overflow-x:auto;max-width:100%}
 }
 </style>
 </head>
@@ -211,8 +221,8 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 <header class="top" id="top">
   <div class="wrap">
     <p class="eyebrow">微缩模型· 前向传播</p>
-    <h1>大模型如何预测出下一个字</h1>
-    <p class="lede">下面这一整条链路，就是大模型回答里的每一步：<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构放大到几千维、几十层。</p>
+    <h1>大模型如何回答</h1>
+    <p class="lede">下面这条链路，就是大模型作出回答前的每一步。<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构放大到几千维、几十层。</p>
     <p class="byline">作者 <b>lu-jiawan, AI</b></p>
   </div>
 </header>
@@ -264,8 +274,10 @@ const QAS=[
   ["s1l","softmax 是怎么把分数变成权重的？",5],
   ["s1m","y 是什么意思？",6],
   ["s1n","X1 是什么意思？",7],
+  ["s1s","残差是什么？",7],
   ["s1o","ln_2 是什么意思？",8],
   ["s1p","X2 是什么意思？",9],
+  ["s1t","前馈网络是什么？",9],
   ["s1q","logits 是什么？",11],
   ["s1r","probs[i] 是什么？",12]
 ];
@@ -323,8 +335,8 @@ function lnRow(row,g,b){
 function compute(ids){
   const X0=ids.map((id,i)=>W.tok[id].map((v,j)=>v+W.pos[i][j]));
   const ln1=X0.map(r=>lnRow(r,W.gamma,W.beta));
-  const X1n=ln1.map(o=>o.out);
-  const Q=matmul(X1n,W.Wq),K=matmul(X1n,W.Wk),V=matmul(X1n,W.Wv);
+  const ln_1=ln1.map(o=>o.out);
+  const Q=matmul(ln_1,W.Wq),K=matmul(ln_1,W.Wk),V=matmul(ln_1,W.Wv);
   const scale=Math.sqrt(D);
   const raw=Q.map((q,i)=>K.map(k=>dot(q,k)/scale));
   const masked=raw.map((r,i)=>r.map((v,j)=>j>i?-Infinity:v));
@@ -332,14 +344,14 @@ function compute(ids){
   const y=matmul(A,V);
   const proj=matmul(y,W.c_proj);
   const X1=addVecs(X0,proj);
-  const X1n2=X1.map(r=>lnRow(r,W.gamma,W.beta).out);
-  const h1=relu(matmul(X1n2,W.W1));
+  const ln_2=X1.map(r=>lnRow(r,W.gamma,W.beta).out);
+  const h1=relu(matmul(ln_2,W.W1));
   const h2=matmul(h1,W.W2);
   const X2=addVecs(X1,h2);
-  const X2n=X2.map(r=>lnRow(r,W.gamma,W.beta).out);
-  const last=X2n[X2n.length-1];
+  const ln_f=X2.map(r=>lnRow(r,W.gamma,W.beta).out);
+  const last=ln_f[ln_f.length-1];
   const logits=W.Wout[0].map((_,v)=>dot(last,W.Wout.map(row=>row[v])));
-  return{ids,X0,ln1,X1n,Q,K,V,scale,raw,masked,A,y,proj,X1,X1n2,h1,h2,X2,X2n,last,logits};
+  return{ids,X0,ln1,ln_1,Q,K,V,scale,raw,masked,A,y,proj,X1,ln_2,h1,h2,X2,ln_f,last,logits};
 }
 
 const n4=v=>{const s=(Math.abs(v)<5e-5?0:v).toFixed(4);return s==="-0.0000"?"0.0000":s;};
@@ -350,7 +362,8 @@ function mtable(M,opt){
   opt=opt||{};
   const cols=M[0].length;
   let head="";
-  if(opt.colLabels)head="<tr><th></th>"+opt.colLabels.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+  // 表头左侧那个空格只在有行标签时才需要；没有 rowLabels 的表（W1、W2）多一个就会整列错位
+  if(opt.colLabels)head="<tr>"+(opt.rowLabels?"<th></th>":"")+opt.colLabels.map(c=>`<th>${c}</th>`).join("")+"</tr>";
   const body=M.map((row,i)=>{
     const lab=opt.rowLabels?`<th class="rh">${opt.rowLabels[i]}</th>`:"";
     const cells=row.map((v,j)=>{
@@ -381,7 +394,7 @@ function probeProj(H,i,j,kind){
   const G={Q:{sym:"Q",wm:"Wq",M:H.Q,desc:"我在找什么"},
            K:{sym:"K",wm:"Wk",M:H.K,desc:"我身上有什么"},
            V:{sym:"V",wm:"Wv",M:H.V,desc:"我真正要交出的信息"}}[kind];
-  const xs=H.X1n[i];
+  const xs=H.ln_1[i];
   const Wm=W[G.wm], col=Wm.map(r=>r[j]);
   const prods=xs.map((x,k)=>x*col[k]);
   const ch=CHARS[ids[i]];
@@ -586,12 +599,12 @@ function probeResid(H,i,j){
 
 // 前馈第一层：升维 + 偏置 + ReLU。ReLU 会把负的乘积和直接压成 0。
 function probeFF1(H,i,j){
-  const xs=H.X1n2[i], col=W.W1.map(r=>r[j]);
+  const xs=H.ln_2[i], col=W.W1.map(r=>r[j]);
   const prods=xs.map((x,k)=>x*col[k]);
   const z=prods.reduce((a,b)=>a+b,0);
   const out=H.h1[i][j];
   const ch=CHARS[ids[i]];
-  const recalc=Math.max(0,H.X1n2[i].reduce((s,x,k)=>s+r4v(x)*r4v(col[k]),0));
+  const recalc=Math.max(0,H.ln_2[i].reduce((s,x,k)=>s+r4v(x)*r4v(col[k]),0));
   const diff=Math.abs(recalc-out);
   return `<span class="pt">h1[${i}][${j}] = ReLU( ln_2[${i}] · W1 第 ${j} 列 )</span>`+
     `\n`+
@@ -666,26 +679,29 @@ function probeEmb(table,row,col){
 // Wq / Wk / Wv / c_proj / W1 / W2 和 wte、wpe 一样，是初始化时抽出来的随机数；
 // 点开只解释「它是怎么被抽出来的、它在哪一步、乘在哪一项上」，不编造算式。
 function probeWeight(name,row,col){
-  const shapes={Wq:[D,D],Wk:[D,D],Wv:[D,D],c_proj:[D,D],W1:[D,DFF],W2:[DFF,D]};
+  const shapes={Wq:[D,D],Wk:[D,D],Wv:[D,D],c_proj:[D,D],W1:[D,DFF],W2:[DFF,D],Wout:[D,CHARS.length]};
   const sh=shapes[name]||[D,D];
   const role={Wq:"把 ln_1 投影成 Query（“我在找什么”）",
               Wk:"把 ln_1 投影成 Key（“我身上有什么”）",
               Wv:"把 ln_1 投影成 Value（“我交出的内容”）",
               c_proj:"把注意力的输出 y 投影回 D 维，好与 X0 相加",
               W1:"前馈第一层：把 D 维升到中间维度",
-              W2:"前馈第二层：把中间维度降回 D 维"}[name];
+              W2:"前馈第二层：把中间维度降回 D 维",
+              Wout:"输出层：把 8 维隐藏向量映射成每个字的分数（logits）"}[name];
   const rowMeans={Wq:"输入向量的第几维（ln_1 某一行的第几个数）",
                   Wk:"输入向量的第几维（ln_1 某一行的第几个数）",
                   Wv:"输入向量的第几维（ln_1 某一行的第几个数）",
                   c_proj:"输入向量的第几维（y 某一行的第几个数）",
                   W1:"输入向量的第几维（ln_2 某一行的第几个数）",
-                  W2:"中间层的第几维（h1 某一行的第几个数）"}[name];
+                  W2:"中间层的第几维（h1 某一行的第几个数）",
+                  Wout:"隐藏向量的第几维（h 的第几个数）"}[name];
   const colMeans={Wq:"输出向量的第几维（Q 的第几维）",
                   Wk:"输出向量的第几维（K 的第几维）",
                   Wv:"输出向量的第几维（V 的第几维）",
                   c_proj:"投影后输出的第几维（proj 的第几维）",
                   W1:"中间层的第几维（h1 的第几维）",
-                  W2:"输出向量的第几维（h2 的第几维）"}[name];
+                  W2:"输出向量的第几维（h2 的第几维）",
+                  Wout:"第几个字（logits 的第几个字）"}[name];
   const v=W[name][row][col];
   return `<span class="pt">${name}[${row}][${col}] —— 这里没有算式，它本身就是随机数</span>`+
     `\n这张表的作用：${role}\n`+
@@ -760,14 +776,14 @@ function probeNorm(H,i,j,inMat,outMat,label,srcName,note){
     (note?`\n\n${note}`:"")+
     `\n\n核对：只用上面这 8 个 4 位小数重算得 ${nu4(recalc)}，与页面值相差 ${diff.toExponential(1)}。`;
 }
-function probeln_1(H,i,j){return probeNorm(H,i,j,H.X0,H.X1n,"ln_1","X0");}
+function probeln_1(H,i,j){return probeNorm(H,i,j,H.X0,H.ln_1,"ln_1","X0");}
 function probeln_2(H,i,j){
-  return probeNorm(H,i,j,H.X1,H.X1n2,"ln_2","X1",
+  return probeNorm(H,i,j,H.X1,H.ln_2,"ln_2","X1",
     `这是第二次 LayerNorm：输入不再是 X0，而是残差相加后的 X1。\n`+
     `它的作用与 ln_1 完全相同——把这一行的尺度重新拉回可控范围，好让后面的前馈网络接手。`);
 }
 function probeln_f(H,i,j){
-  return probeNorm(H,i,j,H.X2,H.X2n,"ln_f","X2",
+  return probeNorm(H,i,j,H.X2,H.ln_f,"ln_f","X2",
     `这是第三次 LayerNorm，也是最后一次：输入是前馈残差后的 X2。\n`+
     `它的最后一行（位置 ${ids.length-1}）就是 h——第 11 步交给输出矩阵的那个 8 维隐藏向量。`);
 }
@@ -797,18 +813,18 @@ function render(){
         <tr><th class="rh">编号</th>${CHARS.map((c,i)=>`<td>${i}</td>`).join("")}</tr>
       </table>`)}
     <p class="dim">编号只是门牌号：<code>学=0</code> 不代表它比 <code>不=5</code> 小或重要。换一种排序，编号全变，模型行为不变——真正携带语义的是下一步查出来的那行向量。</p>
-    <p>本步最上面那行<b>提示词</b>里其实有<b>两个编号</b>，来源完全不同，别混在一起：<b>词编号</b>是查词表得来的，只取决于「是哪个字」；<b>位置编号</b>不查表，就是这个词在序列里排第几——从 0 开始数，所以是 0、1、2…。同一个字放在不同位置，词编号不变、位置编号变。输入可以随时用「−」「+」改成 ${ids.length}~${MAXLEN} 个字；<b>本页最多能放 ${MAXLEN} 个字，所以微缩模型的<a href="#s1f">上下文长度</a>是 ${MAXLEN}</b>——表按上限准备，和这一次实际输入了几个字无关。</p>
+    <p><b>提示词</b>里其实有<b>两个编号</b>，来源完全不同，别混在一起。<b>词编号</b>是查词表得来的；<b>位置编号</b>不查表，就是这个词在提示词里的顺序——从 0 开始数，同一个字放在不同位置，词编号相同、位置编号不同。<b>本页最多能放 ${MAXLEN} 个字，所以微缩模型的<a href="#s1f">上下文长度</a>是 ${MAXLEN}</b></p>
     <p style="margin-top:1.85em">故，「${ids.map(i=>CHARS[i]).join("")}」的词编号和位置编号为 [${ids.join(", ")}]，[${ids.map((_,p)=>p).join(", ")}]。</p>
-    <div class="note">词编号告诉你「查词向量表的哪一行」，位置编号告诉你「查位置向量表的哪一行」——下一步 X0 就是把这两行加起来。另外：词表大小就是最后 softmax 的维度，这里 ${CHARS.length} 个字，所以第 12 步只会吐出 ${CHARS.length} 个概率；GPT-2 的词表是 50257 个 token，所以它每次在 50257 个 token 里挑一个。</div>
+    <div class="note">词表大小就是最后一步 softmax 的维度，这里是 ${CHARS.length} 个字，所以第 12 步只会吐出 ${CHARS.length} 个概率；GPT-2 的词表是 50257 个 token，所以它每次在 50257 个 token 里挑一个。</div>
   </section>`);
 
   out.push(stepCard("s1",`
-    <p>编号不能直接送进矩阵运算，要先<b>查表</b>变成一个 <b><a href="#s1b">8 维</a></b>浮点向量。但词向量本身不含顺序信息，「学而」和「而学」会得到同样的两行——所以要再加一行<b>位置向量</b>。</p>
+    <p>编号不能直接送进矩阵运算，要先查表变成一个 <b><a href="#s1b">8 维</a></b>浮点向量。由于<b>词向量</b>本身不含顺序信息，「学而」和「而学」会得到同样的两行——故还需加上<b>位置向量</b>。</p>
     <div class="grid2">
       ${block(`wte · 词向量表（${CHARS.length}×${D}，每字一行）`,mtable(W.tok,{rowLabels:CHARS,colLabels:dimLab,
         cell:(i,j)=>i===CHARS.length-1&&j===0?'class="click" data-kind="TOK" data-i="'+i+'" data-j="'+j+'"':""}),
         probeEmb("tok",CHARS.length-1,0))}
-      ${block(`wpe · <a href="#s1e">位置向量表</a>（4×8，每位置一行）`,mtable(W.pos,{rowLabels:["0","1","2","3"],colLabels:dimLab,
+      ${block(`wpe · <a href="#s1e">位置向量表</a>（4×8，每个位置一行）`,mtable(W.pos,{rowLabels:["0","1","2","3"],colLabels:dimLab,
         cell:(i,j)=>i===3&&j===0?'class="click" data-kind="POS" data-i="'+i+'" data-j="'+j+'"':""}),
         probeEmb("pos",3,0))}
     </div>
@@ -833,7 +849,7 @@ function render(){
   const maxDeg=(Math.acos(maxCos)*180/Math.PI).toFixed(1);
 
   qas.push(`<section class="step qa-step" id="s1b">
-    <div class="stephead"><span class="num">${QALABEL["s1b"]}</span><h2>为什么是 8 维？这 8 个数在干什么</h2></div>
+    <div class="stephead"><span class="num">${QALABEL["s1b"]}</span><h2>为什么是 8 维？</h2></div>
     <div class="qa-q"><span class="pt">提问</span>为何是 8 维，这个 8 维起到了什么作用呢？</div>
     <p><b>一句话：</b>8 不是模型“要求”的数字，而是<b>给手算留的预算</b>；但维度绝不是凑数——它同时决定三件事：<b>能装下多少种语义特征、注意力判断有多细、参数量有多大</b>。真实模型的几千维，就是这三件事在“可训练 + 可负担”之间找到的平衡点。</p>
 
@@ -849,7 +865,7 @@ function render(){
     <h3 class="h">四、作用 3：决定参数量（也是成本）</h3>
     <p>把 Q、K、V、输出投影在四个矩阵算上，注意力部分是 <code>4D²</code> 个参数；前馈那两层是 <code>8D²</code>。所以<b>参数几乎全按 D 的平方增长</b>：</p>
     <table class="cur">
-      <tr><th>模型</th><th>D（宽度）</th><th>层数</th><th>参数量</th></tr>
+      <tr><th>模型</th><th>D（宽度/维度）</th><th>层数</th><th>参数量</th></tr>
       <tr><td class="l">本页微缩模型</td><td>8</td><td>1</td><td>${toyParams}</td></tr>
       <tr><td class="l">GPT-2 Small（2019）</td><td>768</td><td>12</td><td>≈ 124M</td></tr>
       <tr><td class="l">GPT-2 Medium（2019）</td><td>1024</td><td>24</td><td>≈ 350M</td></tr>
@@ -1015,7 +1031,7 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
 
     <h3 class="h">六、自测（点开看答案）</h3>
     <details><summary>如果上下文改成 8 个字，位置向量表会变成几行？词向量表要变吗？</summary>
-      <div class="ans">位置表变成 <b>8 × 8 = 64</b> 个数；词向量表<b>不变</b>，还是 ${CHARS.length} 行——它有 ${CHARS.length} 行是因为有 ${CHARS.length} 个字，和上下文长度无关。</div>
+      <div class="ans">8行，位置表变成 <b>8 × 8 = 64</b> 个数；词向量表<b>不变</b>，还是 ${CHARS.length} 行——它有 ${CHARS.length} 行是因为有 ${CHARS.length} 个字，和上下文长度无关。</div>
     </details>
     <details><summary>为什么不给每个“字+位置”的组合单独准备一行向量？</summary>
       <div class="ans">组合数会爆炸：${CHARS.length} 个字 × 4 个位置 = ${CHARS.length*4} 行还算小，但 5 万个 token × 1024 个位置就是 <b>5000 多万行</b>，而且没出现过的组合永远学不到。拆成“词向量 + 位置向量”两张小表相加，才能用很少的参数覆盖所有组合。</div>
@@ -1074,10 +1090,9 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
 
     <h3 class="h">一、X0 是“喂进模型的第一份原材料”</h3>
     <p>X 是<b>整段输入的矩阵</b>，下标 0 表示<b>刚准备好、还没经过任何一层网络</b>。所以 X0 就是：每个位置上的字，经过“查词向量 + 加位置向量”之后，排成一张表，等待送进注意力。</p>
-    <div class="formula">X0 = 词向量（这个字是什么）+ 位置向量（它在第几位）
-
-形状：${ids.length} 行 × ${D} 列
-  ${ids.length} 行 = 这次输入的 ${ids.length} 个位置（${ids.map(i=>CHARS[i]).join("、")}各一行）
+    <div class="formula">X0 = 词向量（这个字是什么）+ 位置向量（它在第几位）<br><br>
+形状：${ids.length} 行 × ${D} 列<br>
+  ${ids.length} 行 = 这次输入的 ${ids.length} 个位置（${ids.map(i=>CHARS[i]).join("、")}各一行）<br>
   ${D} 列 = 每个字的 ${D} 维表示</div>
 
     <h3 class="h">二、这张表怎么一行一行读</h3>
@@ -1085,7 +1100,7 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
     <table class="cur">
       <tr><th>名字</th><th>是什么</th><th>出现位置</th></tr>
       <tr><td class="l"><b>X0</b></td><td class="l">词向量 + 位置向量，未进网络</td><td>第 1 步</td></tr>
-      <tr><td class="l">X1n</td><td class="l">X0 做第一次 LayerNorm 的结果</td><td>第 2 步（n = norm）</td></tr>
+      <tr><td class="l">ln_1</td><td class="l">X0 做第一次 LayerNorm 的结果</td><td>第 2 步</td></tr>
       <tr><td class="l">X1</td><td class="l">X0 + 注意力层输出（残差）</td><td>第 7 步</td></tr>
       <tr><td class="l">X2</td><td class="l">X1 + 前馈层输出（残差）</td><td>第 9 步</td></tr>
     </table>
@@ -1113,8 +1128,6 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
     </details>
   </section>`);
 
-  const lnEx=H.ln1[Math.min(2,L)], lnIn=H.X0[Math.min(2,L)];
-  const lnRowN=Math.min(2,L), lnCh=CHARS[ids[lnRowN]];
   qas.push(`<section class="step qa-step" id="s1h">
     <div class="stephead"><span class="num">${QALABEL["s1h"]}</span><h2>ln_1 是什么意思，怎么算出来的</h2></div>
     <div class="qa-q"><span class="pt">提问</span>“ln_1”是什么意思，是如何被计算出来的？</div>
@@ -1123,44 +1136,27 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
     <p><b>LN</b> = Layer Normalization（层归一化），<b>1</b> = 这个模型里的第 1 次。它不是新数据，而是把 X0 的<b>每一行</b>重新缩放一遍：让每行的 8 个数平均为 0、波动幅度为 1。</p>
     <div class="formula">ln_1 输出 = LayerNorm(X0)　　形状不变：${ids.length} 行 × ${D} 列
 每一行独立处理，行与行互不影响</div>
-    <p class="dim">注意：输入是 <b>X0 本身</b>，不是第 2 步里已经归一化的东西。归一化后的结果才叫 X1n（n = norm），它紧接着被送去做 Q/K/V。</p>
+    <p class="dim">注意：输入是 <b>X0 本身</b>，不是第 2 步里已经归一化的东西。它紧接着被送去做 Q/K/V。</p>
 
     <h3 class="h">二、为什么非要这一步</h3>
     <p>X0 里每行数值大小参差不齐：有的分量 0.0587，有的 −0.7166。后面一连串矩阵乘法会把这个差距越放越大，几十层下来数值会爆炸或全变成 0，模型根本学不动。LayerNorm 就是<b>每层入口处的“稳压器”</b>：把每行强行拉回同一量级，让后面的层总在可控范围内工作。</p>
 
     <h3 class="h">三、四个公式，逐行套用</h3>
-    <div class="formula">① 求均值：    mean = (x₁ + x₂ + … + x₈) / 8
-② 求方差：    var  = ((x₁−mean)² + … + (x₈−mean)²) / 8
-③ 求标准差：  std  = √(var + ε)　　　ε = 0.00001，防止除零
-④ 逐维归一化：outⱼ = (xⱼ − mean) / std × γⱼ + βⱼ
-　　本页 γ=1、β=0，所以最后一步就是 (xⱼ − mean) / std</div>
+    <div class="formula">① 求均值：    mean = (x₁ + x₂ + … + x₈) / 8<br>
+② 求方差：    var  = ((x₁−mean)² + … + (x₈−mean)²) / 8<br>
+③ 求标准差：  std  = √(var + ε)　　　ε = 0.00001，防止除零<br>
+④ 逐维归一化：outⱼ = (xⱼ − mean) / std × γⱼ + βⱼ<br><br>
+本页 γ=1、β=0，所以最后一步就是 (xⱼ − mean) / std</div>
     <p>关键在第 ④ 步：<b>减均值把中心移到 0，除标准差把幅度拉回 1</b>。γ 和 β 是可学习的缩放与平移，本页设为 1 和 0 是为了让你手算时能少乘一项。</p>
 
-    <h3 class="h">四、拿真实的一行完整算一遍</h3>
-    <p>取输入序列里位置 ${lnRowN}「${lnCh}」这一行，把 X0 的 ${D} 个数代进去：</p>
-    <div class="probe on"><span class="pt">位置 ${lnRowN}「${lnCh}」这一行：X0 → ln_1</span>输入 X0[${lnRowN}] = ${lnIn.map(v=>`(${s4(v)})`).join("  ")}
-
-① mean = ( ${lnIn.map(v=>`(${s4(v)})`).join(" + ")} ) / 8
-       = <b>${n4(lnEx.mean)}</b>
-
-② var  = Σ(x − mean)² / 8 = <b>${n4(lnEx.varr)}</b>
-③ std  = √(${n4(lnEx.varr)} + 0.00001) = <b>${n4(lnEx.std)}</b>
-
-④ 逐维：
-out[0] = (${s4(lnIn[0])} − (${s4(lnEx.mean)})) / ${n4(lnEx.std)} = <b>${n4(lnEx.out[0])}</b>
-out[1] = (${s4(lnIn[1])} − (${s4(lnEx.mean)})) / ${n4(lnEx.std)} = <b>${n4(lnEx.out[1])}</b>
-out[2] = (${s4(lnIn[2])} − (${s4(lnEx.mean)})) / ${n4(lnEx.std)} = <b>${n4(lnEx.out[2])}</b>
-…其余 5 维同理…</div>
-    <p class="dim">算完可以自己验证两件事：这 8 个输出的<b>平均数一定是 0</b>（乘上 γ=1、β=0 后仍是 0），它们的平方的平均数一定是 1（忽略 ε）。这就是“均值 0、方差 1”的字面含义。</p>
-
-    <h3 class="h">五、为什么是“按行”，不是“按列”</h3>
+    <h3 class="h">四、为什么是“按行”，不是“按列”</h3>
     <p>按行 = <b>每个字自己的 8 个分量</b>一起归一化，字与字之间互不影响。「学」被归一化时，完全不看「时」的数。如果按列归一化，就会把不同字的同一个维度绑在一起，一个字的变化会影响另一个字——那不是 LayerNorm 的做法。</p>
     <p class="dim">这也解释了为什么本页能做到“每个字独立处理”：注意力负责“字与字交互”，LayerNorm 和后面的前馈都是“各管各的”，两类操作交替出现。</p>
 
-    <h3 class="h">六、真实模型里的细节差异</h3>
+    <h3 class="h">五、真实模型里的细节差异</h3>
     <p>本页的写法是 <b>Pre-LN</b>：先 LayerNorm，再送进注意力，最后把结果加回原始 X0，即 <code>x + Attention(LN(x))</code>。GPT-2 及之后的绝大多模型都是这个顺序，一个 block 里会有<b>两次</b> LayerNorm（注意力之前一次、前馈之前一次），公式与本页完全相同。早期 Transformer 论文用的是 <b>Post-LN</b>（先算子层再归一化），如今已少见。另外，真实模型里 γ、β 是<b>可学习的向量</b>（每个维度一个），本页固定成 1 和 0 是为了让手算少乘一项。</p>
 
-    <h3 class="h">七、自测（点开看答案）</h3>
+    <h3 class="h">六、自测（点开看答案）</h3>
     <details><summary>ln_1 输出和 X0 的形状一样吗？值呢？</summary>
       <div class="ans">形状一样，都是 ${ids.length}×${D}；但<b>值完全不同</b>。X0 是原始编码，各行均值不一；ln_1 输出每行都被压成均值≈0、方差≈1。行内 ${D} 个数的<b>相对大小顺序不变</b>（大的还是大的），只是整体被平移和缩放了。</div>
     </details>
@@ -1174,17 +1170,7 @@ out[2] = (${s4(lnIn[2])} − (${s4(lnEx.mean)})) / ${n4(lnEx.std)} = <b>${n4(lnE
 
   // ====== 问答：注意力分数是什么（用当前提示词的真实数值算一格） ======
   // 取最后一个位置看它前一个位置，和正文第 4 步、手算第 4 题用的是同一格。
-  const aI=L, aJ=Math.max(0,L-1);
-  const aQ=H.Q[aI], aK=H.K[aJ];
-  const aProd=aQ.map((x,k)=>x*aK[k]);
-  const aDot=aProd.reduce((s,v)=>s+v,0);
-  const aScore=H.raw[aI][aJ];
-  const aSum=aProd.map((v,k)=>{
-    const a=Math.abs(v).toFixed(4);
-    return k===0?(v<0?"−":"")+a:(v<0?" − ":" + ")+a;
-  }).join("");
-  // 结果用真减号，和乘法对里的一致
-  const aNu=v=>n4(v).replace("-","−");
+  const aI=L;
   const aRowRaw=H.raw[aI].map(v=>isFinite(v)?s4(v):"—").join("  ");
   const aRowP=H.A[aI].map(v=>isFinite(v)?Math.round(v*1000)/10+"%":"—").join("  ");
   const aMasked=ids.length-1-aI;
@@ -1198,7 +1184,7 @@ out[2] = (${s4(lnIn[2])} − (${s4(lnEx.mean)})) / ${n4(lnEx.std)} = <b>${n4(lnE
     <h3 class="h">一、一句话：它是“匹配度”的原始读数</h3>
     <p>注意力分数（att）回答一个问题：<b>位置 i 应该分多少注意力给位置 j</b>。它的算法只有两步——把位置 i 的 Q 和位置 j 的 K 做点积，再除以 √8 缩放：</p>
     <div class="formula">att[i][j] = ( Q[i] · K[j] ) / √8　　　√8 ≈ 2.8284</div>
-    <p>注意它<b>还不是权重</b>：分数可以是负数、可大可小、一行加起来不等于 1。把它变成“一行合计 100% 的百分比”是第 5 步 softmax 要做的事。<b>分数是原始读数，权重是归一化之后的读数</b>，两者不要混。</p>
+    <p>注意它<b>还不是权重</b>：分数可以是负数、可大可小、一行加起来不等于 1。把它变成“一行合计为 100% 的百分比”是第 5 步 softmax 要做的事。<b>分数是原始读数，权重是归一化之后的读数</b>，两者不要混。</p>
     <p class="dim">nanoGPT 里这两样东西<b>共用一个变量名 att</b>：第 4 步把分数算出来存进 att，第 5 步 <code>att = F.softmax(att, dim=-1)</code> 又原地把它覆盖成权重（等号右边是分数，左边是权重）。本页照搬这个写法，第 5 步也就写成 <code>att = softmax(att)</code>。所以看到 att 要先看它出现在第几步——<b>softmax 之前是分数，之后是权重</b>。</p>
 
     <h3 class="h">二、点积为什么能表示“匹配”</h3>
@@ -1214,34 +1200,17 @@ out[2] = (${s4(lnIn[2])} − (${s4(lnEx.mean)})) / ${n4(lnEx.std)} = <b>${n4(lnE
     <p>8 个乘积相加，如果每个分量的大小都差不多，和的波动幅度会随维度涨——<b>维度 d 的点积，方差约是单个分量的 d 倍</b>，标准差约 √d 倍。分数一旦被放大到几十、上百，softmax 的指数会把最大项抬到接近 100%、其余压到接近 0，梯度几乎为零，模型学不动。</p>
     <p>除以 √d 正好把标准差拉回和单维一样大，让分数维持在“有区分度但不走极端”的区间。<b>这不是可选的技巧，是必须的</b>：d 越大，这个缩放越关键。真实模型 d = 4096 时除的是 64，而不是 2.8。</p>
 
-    <h3 class="h">四、拿真实的一格完整算一遍</h3>
-    <p>用当前提示词，位置 ${aI} 看位置 ${aJ}（正文第 4 步那张表的同一格、手算第 4 题也是这一格）：</p>
-    <div class="probe on"><span class="pt">att[${aI}][${aJ}] = (Q[${aI}] · K[${aJ}]) / √8</span>
-Q[${aI}] = ${aQ.map(v=>s4(v)).join("  ")}
-K[${aJ}] = ${aK.map(v=>s4(v)).join("  ")}
-
-① 8 个分量逐对相乘：
-   ${aProd.map(v=>s4(v)).join("  ")}
-
-② 8 个乘积相加（点积）：
-   ${aSum}
-   = <b>${aNu(aDot)}</b>
-
-③ 除以 √8 = 2.8284：
-   ${aNu(aDot)} ÷ 2.8284 = <b>${aNu(aScore)}</b></div>
-    <p class="dim">页面显示的和手算会有 1e-4 量级的差，因为页面内部用完整精度、只把显示截到 4 位；差在这个量级是正常的。</p>
-
-    <h3 class="h">五、一行分数长什么样</h3>
+    <h3 class="h">四、一行分数长什么样</h3>
     <p>${aRowNote}</p>
     <div class="formula">${aRowRaw}</div>
     <p>它们是<b>可以比较大小、但有正有负、加起来没有意义</b>的一行数。softmax 之后才变成：</p>
     <div class="formula">${aRowP}</div>
     <p class="dim">对比着看会发现：分数最高的一格拿到最大权重，但因为是指数归一化，<b>负分也未必是 0</b>——只要它比同行的其他分数高，照样能分到注意力。所以“负分”不等于“被完全忽略”。</p>
 
-    <h3 class="h">六、为什么表的上三角是“—”</h3>
+    <h3 class="h">五、为什么表的上三角是“—”</h3>
     <p>生成第 i 个字时，位置 i 之后的内容还不存在。所以 j &gt; i 的格子被设成 −∞（掩码），softmax 后严格为 0。<b>这就是因果掩码</b>：它保证模型只能往回看。少了这一步，训练时模型会直接“偷看”正确答案，学出来的东西在真实生成时一文不值。</p>
 
-    <h3 class="h">七、自测（点开看答案）</h3>
+    <h3 class="h">六、自测（点开看答案）</h3>
     <details><summary>分数和 sqrt(d) 的除法，先除后除结果一样吗？为什么表里显示的是除过的值？</summary>
       <div class="ans">数值上先除后除一样（乘法结合律），但意义不同：先算原始点积能看清“匹配强度”，再除以 √d 是把它拉回可比尺度。表里直接显示除过的值，是因为<b>后面 softmax 用的就是这个缩放后的数</b>，中间那一步只有手算时才需要写出来。</div>
     </details>
@@ -1298,17 +1267,16 @@ K[${aJ}] = ${aK.map(v=>s4(v)).join("  ")}
   </section>`);
 
   out.push(stepCard("s2",`
-    <p>矩阵相乘会把数值放大，几十层下来会爆掉。LayerNorm 对<b>每一行</b>单独做标准化：减均值、除标准差，再乘 γ、加 β。这里 γ=1、β=0（不学这两个参数），所以它只做标准化本身。</p>
-    ${block("<a href=\"#s1h\">ln_1</a> = (X0 − mean) / √(var + 1e-5) × γ + β",mtable(H.X1n,{rowLabels:rowLab,colLabels:dimLab,
+    <p>矩阵相乘会把数值放大，几十层下来会爆掉。LayerNorm 对<b>每一行</b>单独做标准化：减均值、除标准差，再乘 γ、加 β。这里 γ=1、β=0（便于手算）。</p>
+    ${block("<a href=\"#s1h\">ln_1</a> = (X0 − mean) / √(var + 1e-5) × γ + β",mtable(H.ln_1,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="ln_1" data-i="'+i+'" data-j="'+j+'"':""}),
       probeln_1(H,L,0))}
-    <div class="note">注意是<b>按行</b>而不是按列：每个字自己的 8 个分量被归一化，字与字之间互不影响。</div>
+    <div class="note">注意运算是按行而不是按列：每个字自己的 8 个分量被归一化，字与字之间互不影响。</div>
   `));
 
   out.push(stepCard("s3",`
     <p>到这里，每个位置都有一个归一化后的 8 维向量（ln_1 输出的某一行）。接下来要把这一个向量<b>分别乘上三个不同的矩阵</b>，得到三份不同用途的表示：Query、Key、Value。三张表的形状完全相同（${ids.length}×${D}），差别只在乘的是哪个矩阵。<a href="#s1j">Q / K / V 有什么用</a></p>
 
-    <div class="note">一个常被误解的点：Q、K、V <b>不是三种不同的数据</b>，而是同一个输入的三种<b>视角</b>。它们都源自 ln_1 的同一行，只是各自过了一层权重，于是被“压”成了适合不同工作的形态。</div>
 
     ${block(`Wq · ${D}×${D}（把 ln_1 投影成 Query）`,mtable(W.Wq,{rowLabels:["0","1","2","3","4","5","6","7"],colLabels:dimLab,
       cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="Wq" data-i="7" data-j="0"':""}),probeWeight("Wq",7,0))}
@@ -1430,41 +1398,28 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <div class="formula">① 取指数：eⱼ = exp( zⱼ − max )
 ② 归一化：pⱼ = eⱼ / ( e₀ + e₁ + e₂ + … )</div>
     <p><b>exp 保证非负</b>——指数函数的值永远大于 0，负数、零都不会漏出来；<b>除以总和保证合计为 1</b>——每一项都除以同一个数，加起来必然是 1。这两件事做完，一行分数就变成了一行百分比。</p>
-    <p class="dim">第 5 步那张热力表，<b>每一行自己单独做一次</b>，行与行之间互不影响。所以每一行都合计 100%，而不同行之间没有可比性。</p>
+    <p class="dim">第 5 步那张热力表，<b>每一行自己单独做一次</b>，行与行之间互不影响。所以每一行都合计为100%，而不同行之间没有可比性。</p>
 
-    <h3 class="h">二、拿位置 ${L}「${CHARS[ids[L]]}」这一行完整算一遍</h3>
-    <p>这一行的 ${ids.length} 个分数（已除过 √${D}，和第 4 步那张表最后一行一致）：</p>
-    <div class="formula">z = ${smRow.map(v=>n4(v)).join("　　")}</div>
-    <p>第 ① 步，先找这一行的最大值 <b>max = ${n4(smMax)}</b>（就是 j = ${smRow.indexOf(smMax)} 那一格），每个数都减它、再取 exp：</p>
-    <table class="cur">
-      <tr><th>j</th><th>字</th><th>分数 zⱼ</th><th>zⱼ − max</th><th>eⱼ = exp(zⱼ − max)</th><th>pⱼ = eⱼ / Σe</th></tr>
-      ${smRow.map((v,j)=>`<tr><td class="nw">${j}</td><td class="nw">${CHARS[ids[j]]}</td><td>${n4(v)}</td><td>${n4(v-smMax)}</td><td>${smExp[j].toFixed(4)}</td><td><b>${pct(smP[j])}</b></td></tr>`).join("")}
-      <tr><td></td><th>合计</th><td></td><td></td><td>${smSum.toFixed(4)}</td><td><b>100.0%</b></td></tr>
-    </table>
-    <p>第 ② 步，把 eⱼ 逐个除以总和 ${smSum.toFixed(4)}。以 j = ${L} 为例：</p>
-    <div class="formula">p[${L}] = e[${L}] / Σe = ${smExp[L].toFixed(4)} / ${smSum.toFixed(4)} = <b>${smP[L].toFixed(6)}</b> ≈ ${pct(smP[L])}</div>
-    <p>${ids.length} 个结果加起来：${smP.map(v=>pct(v)).join(" + ")} = <b>100.0%</b>。这就是「合计 100% 的权重」的字面来历。</p>
-
-    <h3 class="h">三、为什么要先减 max：这不是魔法，只是防溢出</h3>
+    <h3 class="h">二、为什么要先减 max：这不是魔法，只是防溢出</h3>
     <p>关键的一步：<b>减 max 完全不影响结果</b>。因为每个数都减同一个常数 c，分子分母同时乘上 exp(−c)，约掉了：</p>
     <div class="formula">exp(zⱼ − c) / Σexp(zₖ − c) = exp(zⱼ) / Σexp(zₖ)　　对任意 c 成立</div>
     <p>不信可以不用减，直接对原分数取 exp：</p>
-    <div class="formula">直接取：${smExpRaw.map(v=>v.toFixed(4)).join("　　")}　合计 ${smSumRaw.toFixed(4)}
+    <div class="formula">直接取：${smExpRaw.map(v=>v.toFixed(4)).join("　　")}　合计 ${smSumRaw.toFixed(4)}<br>
 归一化后：${smExpRaw.map((e,j)=>pct(e/smSumRaw)).join("　　")}</div>
-    <p>和上表<b>一模一样</b>。那为什么还要减？为了不溢出。本页分数只有 ${n4(Math.min(...smRow))} 到 ${n4(Math.max(...smRow))}，exp 出来是很温和的 ${Math.exp(Math.min(...smRow)-smMax).toFixed(2)} ~ ${Math.exp(0).toFixed(2)}；可真实模型的分数动辄几十上百，exp(1000) 直接是 <code>Infinity</code>，除以 <code>Infinity</code> 得到 NaN，整行全废。<b>减掉 max 之后，最大的那一项永远是 exp(0) = 1，其余都 ≤ 1，总和最大不过 ${ids.length}</b>——无论分数多大都不会溢出，而结果分毫不变。这是纯粹的数值稳定性技巧，不是数学上必需的一步。</p>
+    <p>和减掉 max 之后的结果<b>一模一样</b>。那为什么还要减？为了不溢出。本页分数只有 ${n4(Math.min(...smRow))} 到 ${n4(Math.max(...smRow))}，exp 出来是很温和的 ${Math.exp(Math.min(...smRow)-smMax).toFixed(2)} ~ ${Math.exp(0).toFixed(2)}；可真实模型的分数动辄几十上百，exp(1000) 直接是 <code>Infinity</code>，除以 <code>Infinity</code> 得到 NaN，整行全废。<b>减掉 max 之后，最大的那一项永远是 exp(0) = 1，其余都 ≤ 1，总和最大不过 ${ids.length}</b>——无论分数多大都不会溢出，而结果分毫不变。这是纯粹的数值稳定性技巧，不是数学上必需的一步。</p>
 
-    <h3 class="h">四、为什么用 exp，不直接除</h3>
+    <h3 class="h">三、为什么用 exp，不直接除</h3>
     <p>直接算 zⱼ / Σz 看起来更简单，但会坏在两处：</p>
     <ul class="tests">
       <li><b>总和可能是 0 或负数</b>。本页这一行合计 ${n4(smRow.reduce((a,b)=>a+b,0))}，是正的纯属运气；换一组分数，除以 0 就直接崩了。</li>
       <li><b>负分数会给出负权重</b>。权重是要当系数去加权平均 V 的（第 6 步），负系数意味着「反向贡献」，注意力就失去「分配比例」的含义了。</li>
     </ul>
-    <p>exp 一次解决这两个问题：它把整条实数轴压到 (0, +∞)，<b>无论输入多大多小，输出都是正数、且严格保序</b>——原来的大小顺序一点不差地保留下来。所以 softmax 是「保序 + 非负 + 合计 1」三件事同时做到的最简形式。</p>
+    <p>exp 一次解决这两个问题：它把整条实数轴压到 (0, +∞)，<b>无论输入多大多小，输出都是正数、且严格保序</b>——原来的大小顺序一点不差地保留下来。所以 softmax 是「保序 + 非负 + 合计为1」三件事同时做到的最简形式。</p>
     <p class="dim">顺带一提：exp 还会<b>放大差距</b>。${smGapText}</p>
 
-    <h3 class="h">五、被掩码的位置怎么处理</h3>
+    <h3 class="h">四、被掩码的位置怎么处理</h3>
     <p>第 4 步把未来的位置掩成了 −∞。softmax 里 <code>exp(−∞) = 0</code>，这些格子自然就是 0 权重，不需要额外判断。看第 0 行（「${CHARS[ids[0]]}」只能看自己）——分数是 ${H.masked[0].map(v=>isFinite(v)?n4(v):"−∞").join("　　")}，softmax 之后是 ${H.A[0].map(v=>pct(v)).join("　　")}：只有自己那一格是实数，后面 ${ids.length-1} 格全是 −∞，结果 100% 压在自己身上。这就是因果掩码在 softmax 里的落地方式。</p>
-    <h3 class="h">六、自测（点开看答案）</h3>
+    <h3 class="h">五、自测（点开看答案）</h3>
     <details><summary>把这一行所有分数都加 10，softmax 的结果会变吗？</summary>
       <div class="ans">不会，<b>一个数都不变</b>。这正是上面那个「对任意 c 成立」的公式：整体加 10 等于分子分母同乘 exp(10)，约掉。这叫<b>平移不变性</b>——softmax 只看分数的<b>相对差</b>（谁比谁高多少），不看绝对大小。也正因为如此，减 max 那一步才敢随便做。</div>
     </details>
@@ -1474,22 +1429,19 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
         : `现在这一行只有 1 个数，它确实是 100%——「不是 100%」这件事要等到输入变长、一行里有多个分数互相竞争时才出现。那时 softmax 给的是<b>相对比例</b>而不是「赢家通吃」：分数领先得越多，最大权重才越逼近 100%。`}</div>
     </details>
     <details><summary>softmax 之后这一行的 ${ids.length} 个权重，为什么能直接当 V 的加权平均系数用？</summary>
-      <div class="ans">因为「非负 + 合计 1」正好是<b>加权平均（凸组合）</b>的两个条件：系数非负，结果就不会反向；合计 1，结果就落在这些 V 的中间而不会跑出去。第 6 步 y = att · V 之所以「不会失控」，靠的就是 softmax 输出的这两个性质。</div>
+      <div class="ans">因为「非负 + 合计为1」正好是<b>加权平均（凸组合）</b>的两个条件：系数非负，结果就不会反向；合计为1，结果就落在这些 V 的中间而不会跑出去。第 6 步 y = att · V 之所以「不会失控」，靠的就是 softmax 输出的这两个性质。</div>
     </details>
   </section>`);
 
   // ====== 问答：y 是什么意思 ======
   // 用第 6 步位置 3、第 0 维这一格现算，和正文那张表、手算第 6 题是同一格。
   const aoP=H.A[L], aoV=H.V.map(r=>r[0]);
-  const aoProds=aoP.map((w,t)=>w*aoV[t]);
   const aoVal=H.y[L][0];
   const aoMin=Math.min(...aoV), aoMax=Math.max(...aoV);
   const aoArgMin=aoV.indexOf(aoMin), aoArgMax=aoV.indexOf(aoMax);
   const aoOrd=aoP.map((_,t)=>t).sort((a,b)=>aoP[b]-aoP[a]);           // 权重从大到小的位置
   const N=ids.length;
-  const aoRead=N>1
-    ? `位置 ${L} 把 ${pct(aoP[aoOrd[0]])} 的注意力给了「${CHARS[ids[aoOrd[0]]]}」、${pct(aoP[aoOrd[1]])} 给了「${CHARS[ids[aoOrd[1]]]}」……所以汇总出来的第 0 维，<b>自然更靠近 V[${aoOrd[0]}][0] 和 V[${aoOrd[1]}][0]</b>（${s4(aoV[aoOrd[0]])}、${s4(aoV[aoOrd[1]])}），而离 V[${L}] 最不关注的那一格（权重只有 ${pct(aoP[aoOrd[N-1]])}）远。权重就是「各位置的 V 往结果里掺多少」的比例。`
-    : `这里只输入了 1 个字，这一行只有 1 个位置，权重必然是 100%，所以 y[${L}] 就等于 V[${L}] 本身（${aoV.map(v=>s4(v)).join("　")}）——没有别的位置可以混合，「加权平均」退化成了原样照抄。这也是理解第 6 步最直接的边界情形：<b>等到输入变长、权重分散，y 才开始真的「混」出东西。</b>`;
+
   qas.push(`<section class="step qa-step" id="s1m">
     <div class="stephead"><span class="num">${QALABEL["s1m"]}</span><h2>y 是什么意思</h2></div>
     <div class="qa-q"><span class="pt">提问</span>第 6 步写的是「y = att · V」（att 在第 5 步已经被 softmax 改写成了权重），这个名字是什么意思？它算出来的到底是个什么东西，为什么是 ${N}×${D} 而不是 ${N}×${N}？</div>
@@ -1497,45 +1449,31 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <h3 class="h">一、一句话：它是注意力子层的输出</h3>
     <p><b>y</b> 是 nanoGPT 里给「注意力子层输出」起的变量名（<code>y = att @ v</code>）——和第 2 步的 ln_1 一样，只是给张量起了个能看懂的名字，不是新运算。</p>
     <div class="formula">y = att · V　　　att（${N}×${N}） × V（${N}×${D}） → y（${N}×${D}）</div>
-    <p>它做的只有一件事：<b>拿 att 的每一行当权重，把 V 的 ${N} 行混成一行</b>。att 的第 i 行有 ${N} 个权重（合计 1），V 是 ${N} 行 ${D} 维的内容；混完还是 ${D} 个数，但已经不是「某一个字」的 V，而是「位置 i 关注的几个字」按比例调和出来的结果。</p>
+    <p>它做的只有一件事：<b>拿 att 的每一行当权重，把 V 的 ${N} 行混成一行</b>。att 的第 i 行有 ${N} 个权重（合计为1），V 是 ${N} 行 ${D} 维的内容；混完还是 ${D} 个数，但已经不是「某一个字」的 V，而是「位置 i 关注的几个字」按比例调和出来的结果。</p>
 
     <h3 class="h">二、名字的三段：谁 × 谁 → 什么形状</h3>
     <table class="cur">
       <tr><th>符号</th><th>形状</th><th>一句话</th></tr>
-      <tr><td class="l nw">att</td><td class="nw">${N}×${N}</td><td class="l">权重表：第 i 行 = 位置 i 把注意力怎么分给 0..i（每行合计 100%）</td></tr>
+      <tr><td class="l nw">att</td><td class="nw">${N}×${N}</td><td class="l">权重表：第 i 行 = 位置 i 把注意力怎么分给 0..i（每行合计为100%）</td></tr>
       <tr><td class="l nw">V</td><td class="nw">${N}×${D}</td><td class="l">内容表：第 t 行 = 位置 t 交出的 ${D} 维信息</td></tr>
       <tr><td class="l nw">y</td><td class="nw">${N}×${D}</td><td class="l">混合结果：第 i 行 = 位置 i 汇总后的 ${D} 维向量</td></tr>
     </table>
     <p>为什么是 ${N}×${D}：<b>矩阵乘法的「中间那个 ${N} 被吃掉了」</b>。(${N}×${N})·(${N}×${D}) 要求前者的列数 = 后者的行数（都是 ${N}），乘完只剩 ${N}×${D}。这 ${N} 正是「参与混合的位置数」——它不消失，只是从「${N} 个位置」变成了「每个位置一份混合比例」。<b>位置的维度被压进了权重里，${D} 维特征的维度原样保留</b>。</p>
     <p class="dim">所以 y 的第 i 行、第 j 维，就是「位置 i 的 ${D} 维向量里第 j 个分量」——和第 1 步的 X0、第 2 步的 ln_1 是同一个坐标系，可以逐维比较。</p>
 
-    <h3 class="h">三、拿位置 ${L}「${CHARS[ids[L]]}」第 0 维完整算一遍</h3>
-    <p>att 的第 ${L} 行（第 5 步那张表的最后一行，已 softmax）：</p>
-    <div class="formula">att[${L}] = ${aoP.map(v=>v.toFixed(4)).join("　　")}　（合计 ${aoP.reduce((a,b)=>a+b,0).toFixed(4)}）</div>
-    <p>V 的第 0 列（${N} 个位置各自的第 0 维）：</p>
-    <div class="formula">V[:, 0] = ${aoV.map(v=>s4(v)).join("　　")}</div>
-    <p>每一项 = 权重 × 对应位置的 V，再 ${N} 项相加：</p>
-    <table class="cur">
-      <tr><th>t</th><th>字</th><th>权重 att[${L}][t]</th><th>V[t][0]</th><th>乘积</th></tr>
-      ${aoP.map((w,t)=>`<tr><td class="nw">${t}</td><td class="nw">${CHARS[ids[t]]}</td><td>${w.toFixed(4)}</td><td>${s4(aoV[t])}</td><td>${s4(aoProds[t])}</td></tr>`).join("")}
-      <tr><td></td><th>合计</th><td><b>1.0000</b></td><td></td><td><b>${s4(aoProds.reduce((a,b)=>a+b,0))}</b></td></tr>
-    </table>
-    <div class="formula">y[${L}][0] = ${aoProds.map(v=>s4(v)).join(" + ")} = <b>${n4(aoVal)}</b></div>
-    <p>读法：${aoRead}</p>
-
-    <h3 class="h">四、为什么叫「加权平均」：它一定落在 V 的范围内</h3>
-    <p>att 的每一行都非负、合计 1，这种系数叫<b>凸组合（convex combination）</b>，它有一个很硬的性质：<b>结果一定落在被组合的那几个数的最大与最小之间</b>。这一列的 ${N} 个 V 是 ${aoV.map(v=>s4(v)).join("、")}，最小 ${s4(aoMin)}（${CHARS[ids[aoArgMin]]}）、最大 ${s4(aoMax)}（${CHARS[ids[aoArgMax]]}），算出来的 ${n4(aoVal)} 正好夹在两者中间。</p>
+    <h3 class="h">三、为什么叫「加权平均」：它一定落在 V 的范围内</h3>
+    <p>att 的每一行都非负、合计为1，这种系数叫<b>凸组合（convex combination）</b>，它有一个很硬的性质：<b>结果一定落在被组合的那几个数的最大与最小之间</b>。这一列的 ${N} 个 V 是 ${aoV.map(v=>s4(v)).join("、")}，最小 ${s4(aoMin)}（${CHARS[ids[aoArgMin]]}）、最大 ${s4(aoMax)}（${CHARS[ids[aoArgMax]]}），算出来的 ${n4(aoVal)} 正好夹在两者中间。</p>
     <p>这条性质就是第 6 步那句「不会失控」的全部含义：<b>无论权重怎么分布，输出都不会跑到 V 的区间之外</b>，更不会随着位置变多而越加越大。对比一下「直接相加」：${N} 个 V 加起来是 ${s4(aoV.reduce((a,b)=>a+b,0))}，${N>1?`比最大的 ${s4(aoMax)} 还大——那才叫失控`:`就是它自己`}。</p>
     <p class="dim">两个极端：权重全压在「${CHARS[ids[aoArgMax]]}」上（1,0,…,0），结果就塌成 ${s4(aoMax)}；权重平均分成 ${N} 份，结果就是 ${N} 个数的平均值 ${s4(aoV.reduce((a,b)=>a+b,0)/N)}。真实模型训练出来的权重通常在两者之间——有偏好，但不押死。</p>
 
-    <h3 class="h">五、y 之后去哪：它不是终点</h3>
+    <h3 class="h">四、y 之后去哪：它不是终点</h3>
     <p>y 只是注意力子层的<b>原始输出</b>，还要再过两步才成为这一层的结果：</p>
     <div class="formula">① 投影：proj = y · c_proj　　　（第 7 步）
 ② 残差：X1 = X0 + proj　　　　　　（第 7 步）</div>
     <p>拿这一格接着算：y[${L}][0] = ${n4(aoVal)}，乘 c_proj 那一列后 <b>proj[${L}][0] = ${n4(H.proj[L][0])}</b>；再加回原始的 X0[${L}][0] = ${n4(H.X0[L][0])}，得到 <b>X1[${L}][0] = ${n4(H.X1[L][0])}</b>。</p>
     <p class="dim">注意三者不是同一个东西：y 是「混好的 V」，proj 是「混好的 V 换了个方向」，X1 是「原来的 X0 再加上这个增量」。第 7 步的残差之所以能加，正是因为 y 经过 c_proj 投影后<b>维度和 X0 一样（都是 8 维）</b>——这也是 c_proj 必须是 8×8 的原因。</p>
 
-    <h3 class="h">六、自测（点开看答案）</h3>
+    <h3 class="h">五、自测（点开看答案）</h3>
     <details><summary>y 为什么是 ${N}×${D}，而不是 ${N}×${N}？</summary>
       <div class="ans">因为 (${N}×${N})·(${N}×${D}) = ${N}×${D}：<b>att 的列（${N} 个位置）和 V 的行（${N} 个位置）在乘法里被求和消掉了</b>，留下的是 att 的行（${N} 个位置）和 V 的列（${D} 维）。换句话说，位置的维度变成了一组权重，特征的维度原样留下。如果 V 是 ${N}×16，y 就是 ${N}×16。</div>
     </details>
@@ -1547,7 +1485,7 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     </details>
   </section>`);
 
-  const xnX0=H.X0[L], xnP=H.proj[L], xnX1=H.X1[L], xnAt=H.y[L], xnLn=H.X1n2[L], xnH=H.h1[L], xnX2=H.X2[L];
+  const xnX0=H.X0[L], xnP=H.proj[L], xnX1=H.X1[L], xnAt=H.y[L], xnLn=H.ln_2[L], xnH=H.h1[L], xnX2=H.X2[L];
   const xnAbs=r=>r.reduce((a,b)=>a+Math.abs(b),0);
   const xnSd=r=>{const m=r.reduce((a,b)=>a+b,0)/r.length;return Math.sqrt(r.reduce((s,v)=>s+(v-m)*(v-m),0)/r.length);};
   const xnFlips=xnX0.map((v,j)=>(v>0)!==(xnX1[j]>0)?j:-1).filter(j=>j>=0);
@@ -1555,7 +1493,7 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
   const xnCaus=Math.max(...H.y[0].map((v,j)=>Math.abs(v-H.V[0][j])));
   qas.push(`<section class="step qa-step" id="s1n">
     <div class="stephead"><span class="num">${QALABEL["s1n"]}</span><h2>X1 是什么意思</h2></div>
-    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + y · c_proj」，X1 是什么？X0、X1n、X1、X2 这几个名字怎么区分？</div>
+    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + y · c_proj」，X1 是什么？X0、ln_1、X1、X2 这几个名字怎么区分？</div>
 
     <h3 class="h">一、一句话：X1 是「注意力子层做完、残差也加完」的那张表</h3>
     <p>沿用第 1 步的记号：<b>X 表示当前这张表，下标表示它被加工过几次</b>。X0 是刚查完词向量、还没进网络的原始表；X1 就是它从注意力子层绕了一圈回来之后的样子。<b>形状完全不变（${ids.length}×${D}），变的只是每一行里那 ${D} 个数</b>：X0 每一行只有「这个字自己 + 它在第几位」，X1 每一行额外掺进了这句话里其他位置的信息。</p>
@@ -1567,12 +1505,12 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <table class="cur">
       <tr><th>名字</th><th>等于什么</th><th>出现在</th></tr>
       <tr><td class="l nw">X0</td><td class="l">wte + wpe，还没进网络</td><td class="nw">第 1 步</td></tr>
-      <tr><td class="l nw">X1n</td><td class="l">LN(X0)——对 <b>X0</b> 归一化，然后送去做 Q/K/V</td><td class="nw">第 2 步</td></tr>
+      <tr><td class="l nw">ln_1</td><td class="l">LN(X0)——对 <b>X0</b> 归一化，然后送去做 Q/K/V</td><td class="nw">第 2 步</td></tr>
       <tr><td class="l nw"><b>X1</b></td><td class="l">X0 + y · c_proj，注意力子层的出口</td><td class="nw">第 7 步</td></tr>
-      <tr><td class="l nw">X1n2</td><td class="l">LN(X1)——对 <b>X1</b> 归一化，然后送给前馈</td><td class="nw">第 8 步</td></tr>
+      <tr><td class="l nw">ln_2</td><td class="l">LN(X1)——对 <b>X1</b> 归一化，然后送给前馈</td><td class="nw">第 8 步</td></tr>
       <tr><td class="l nw">X2</td><td class="l">X1 + h2，前馈子层的出口</td><td class="nw">第 9 步</td></tr>
     </table>
-    <div class="warn">X1n 和 X1 只差一个字母，但顺序是<b>反的</b>：<b>X1n = LN(X0)</b>，不是 LN(X1)；LN(X1) 在代码里叫 <code>X1n2</code>。记忆法：<b>下标数字 = 已经加过几次残差；n 永远表示「归一化之后、进子层之前」</b>。先有 X0，归一化成 X1n 去做注意力；注意力出来、加回 X0 得到 X1，再归一化成 X1n2 去做前馈。</div>
+    <div class="warn">两套名字各管一件事，别交叉理解：<b>X 系列（X0、X1、X2）是「被加工了几次」的整张表</b>，下标就是残差次数；<b>ln 系列（ln_1、ln_2、ln_f）是「第几次归一化」的输出</b>，数字是归一化的序号。所以 <b>ln_1 = LN(X0)</b>、<b>ln_2 = LN(X1)</b>、<b>ln_f = LN(X2)</b>——ln 的下标和 X 的下标并不是同一个编号。顺序是：X0 →（归一化）ln_1 → 注意力 → 残差得 X1 →（归一化）ln_2 → 前馈 → 残差得 X2 →（归一化）ln_f。</div>
 
     <h3 class="h">三、形状与读法：X1[i][j] 还是「位置 i 的第 j 维」</h3>
     <p>行数还是 ${ids.length}（输入的 ${ids.length} 个位置），列数还是 ${D}（每个位置 ${D} 个数）。<b>X1 没有增删任何位置或维度</b>，只是把每个位置那 ${D} 个数改写了一遍——而且改得很有分寸：是「在原来的基础上加」，不是「重新算一份」。</p>
@@ -1601,33 +1539,76 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
       <tr><td class="l nw"><b>X1[${L}]</b></td><td><b>${n4(xnAbs(xnX1))}</b></td><td><b>${n4(xnSd(xnX1))}</b></td></tr>
     </table>
     <p class="dim">相加之后每行的波动幅度明显变大（标准差 ${n4(xnSd(xnX0))} → ${n4(xnSd(xnX1))}）。层数一多，这个增长会累积到数值溢出，所以<b>每个子层出口后面必然紧跟一次 LayerNorm</b>——这正是第 8 步 ln_2 存在的直接原因：它把 X1 重新拉回「每行均值 0、方差 1」，再交给前馈。</p>
-
-    <h3 class="h">五、X1 之后去哪</h3>
-    <div class="formula">X1 ──ln_2──▶ X1n2 ──×W1──▶ ReLU ──▶ h1 ──×W2──▶ h2
-   └── X2 = X1 + h2（第二次残差）</div>
-    <p>先归一化成 X1n2（第 8 步），再做前馈（第 9 步）拿到 h2，最后<b>再加一次残差</b>得到 X2。所以一条 Transformer block 里有<b>两次残差、两次归一化</b>：X1 是第一次残差的出口，也是第二次残差的入口——它是承上启下的那一张表。</p>
-    <p>本页位置 ${L} 的数据：ln_2 之后最后一行的第 0 维是 ${n4(xnLn[0])}（又回到了均值 0、方差 1 的尺度）；前馈那一层 ReLU 把 ${D} 维里的 <b>${xnZeroRelu.length} 维</b>压成了 0（第 ${xnZeroRelu.join("、")} 维），剩下的加到 X1 上，得到 X2 的最后一行 ${xnX2.map(v=>s4(v)).join("　")}。</p>
-
-    <h3 class="h">六、自测（点开看答案）</h3>
+    <h3 class="h">五、自测（点开看答案）</h3>
     <details><summary>X1 和 y 都叫「位置 ${L} 汇总后的向量」，到底差在哪？</summary>
       <div class="ans">差在两件事。<b>①坐标系</b>：y 是各位置的 V 按权重混出来的原始结果，还没过 c_proj，不能直接和 X0 相加；X1 是它乘完 c_proj、<b>再加回 X0</b> 的结果，和 X0 同一个坐标系、可以逐维相加。<b>②内容</b>：y 只含从别处汇总来的增量（第 0 维 ${n4(xnAt[0])}），X1 还含「这个字自己」（第 0 维 ${n4(xnX1[0])} = ${n4(xnX0[0])} + ${n4(xnP[0])}）。</div>
     </details>
-    <details><summary>残差为什么加 X0，而不是加已经归一化过的 X1n？</summary>
-      <div class="ans">因为残差要保住的是<b>原始输入</b>。<b>X1n 是 X0 归一化后的版本</b>（均值 0、方差 1），它已经把 X0 的尺度信息抹掉了；拿它当残差，等于每次都在子层出口加一个「标准化过的 X0」，原始幅度再也回不来。Pre-LN 结构的标准做法就是：<b>子层吃归一化后的输入，残差加原样的输入</b>——归一化只影响「进子层的那一份」，不影响「绕过子层的那一份」。</div>
+    <details><summary>残差为什么加 X0，而不是加已经归一化过的 ln_1？</summary>
+      <div class="ans">因为残差要保住的是<b>原始输入</b>。<b>ln_1 是 X0 归一化后的版本</b>（均值 0、方差 1），它已经把 X0 的尺度信息抹掉了；拿它当残差，等于每次都在子层出口加一个「标准化过的 X0」，原始幅度再也回不来。Pre-LN 结构的标准做法就是：<b>子层吃归一化后的输入，残差加原样的输入</b>——归一化只影响「进子层的那一份」，不影响「绕过子层的那一份」。</div>
     </details>
     <details><summary>为什么第 0 行（「${CHARS[ids[0]]}」）的 X1 恰好等于 X0 + V[0]·c_proj？</summary>
       <div class="ans">因为因果掩码。位置 0 前面没有任何字，它的注意力权重只能是 <b>att[0] = [1, 0, …, 0]</b>，于是 y 的第 0 行 = ${H.y[0].map(v=>n4(v)).join("　")}，和 V 的第 0 行一模一样（最大差 ${xnCaus.toExponential(1)}）。这不是巧合，而是「生成时位置 0 只能看到自己」的必然结果：越靠后的位置能看到的字越多，y 才越像真正的「混合」。</div>
     </details>
   </section>`);
 
-  const l2In=H.X1[L], l2Out=H.X1n2[L];
+  // —— 问答：残差 ——
+  const rsX0=xnX0, rsP=xnP, rsX1=xnX1;
+  const rsZeroIdx=rsP.map((v,j)=>v===0?j:-1).filter(j=>j>=0);
+  const rsSumAbsX0=xnAbs(rsX0), rsSumAbsP=xnAbs(rsP), rsSumAbsX1=xnAbs(rsX1);
+  const rsShare=rsSumAbsX0+rsSumAbsP>0?rsSumAbsX0/(rsSumAbsX0+rsSumAbsP):0;
+  const rsBig=rsP.map((v,j)=>({j,v,a:Math.abs(v)})).sort((a,b)=>b.a-a.a)[0];
+  qas.push(`<section class="step qa-step" id="s1s">
+    <div class="stephead"><span class="num">${QALABEL["s1s"]}</span><h2>残差是什么</h2></div>
+    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + y · c_proj」，其中「<b>加上原始的 X0</b>」这一步叫残差。残差是什么？为什么是「加」而不是「替换」？</div>
+
+    <h3 class="h">一、一句话：残差 = 把子层的输出「加回」它的输入，而不是「替换」它</h3>
+    <p>注意力子层算出一份增量，出口处不拿它顶掉原来的输入，而是<b>两条路一起走、最后相加</b>。一条路把输入原封不动地送到出口（这条近路叫 <b>shortcut</b>），另一条路穿过子层算出「应该改多少」，两者在出口处逐维相加。</p>
+    <div class="formula">X1 = X0 + y · c_proj<br>　 = 原样的 X0（shortcut）　+　子层算出的「改动量」（residual，残差）</div>
+    <p>所以「残差」这个词指的是<b>加号右边那一项</b>——子层输出的是「在输入基础上要挪动的量」，不是「最终结果本身」。整条式子读作：<b>新的 = 旧的 + 改动</b>。</p>
+
+    <h3 class="h">二、名字：三个叫法指同一件事</h3>
+    <table class="cur">
+      <tr><th>叫法</th><th>强调什么</th></tr>
+      <tr><td class="l nw">残差连接<br>residual connection</td><td class="l">子层学的是「残差」——目标值与输入值之<b>差</b>。若理想的输出是 T，子层只需学 <code>T − X0</code>，不必从零重写 T</td></tr>
+      <tr><td class="l nw">跳跃连接<br>skip connection</td><td class="l">信息有一条<b>绕过子层</b>的近路，不经过那几级矩阵乘法也能到出口</td></tr>
+      <tr><td class="l nw">shortcut</td><td class="l">同上，代码与论文里最常见的简写</td></tr>
+    </table>
+    <p class="dim">这个结构不是 Transformer 发明的，它来自 2015 年的 ResNet（残差网络）：正是靠它，网络才第一次能堆到上百层而不退化。Transformer 每个子层外面都套了这一层，本页 ${D} 行 × ${D} 列的 X1 就是套完之后的结果。</p>
+
+    <h3 class="h">三、本页的数：位置 ${L}「${CHARS[ids[L]]}」这一行加了什么</h3>
+    <table class="cur">
+      <tr><th>j</th><th>X0[${L}][j]<br><span class="dim">原样送过来的</span></th><th>proj[${L}][j]<br><span class="dim">子层算出的残差</span></th><th>X1[${L}][j]<br><span class="dim">两者相加</span></th></tr>
+      ${rsX0.map((v,j)=>`<tr><td class="nw">${j}</td><td>${s4(v)}</td><td>${s4(rsP[j])}</td><td><b>${s4(rsX1[j])}</b></td></tr>`).join("")}
+    </table>
+    <div class="formula">X1[${L}][0] = X0[${L}][0] + proj[${L}][0] = ${s4(rsX0[0])} + (${s4(rsP[0])}) = <b>${s4(rsX1[0])}</b></div>
+    <p>逐维看两边的「分量」：X0 这一行 ${D} 个绝对值合计 <b>${n4(rsSumAbsX0)}</b>，残差合计 <b>${n4(rsSumAbsP)}</b>——<b>原样那一路占了约 ${(rsShare*100).toFixed(1)}%</b>。这说明残差<b>不是</b>在原始值上做微调：最大的一维是第 ${rsBig.j} 维（${s4(rsBig.v)}），它一个人就顶得上原值的好几维。子层的输出完全可以盖过输入，加法的价值不在「改得小」，而在<b>「一点不丢」</b>——X0 那 ${D} 个数原封不动地留在这里面，后面的层随时能取用。</p>
+    <p class="dim">还有个现象值得注意：这一行有 <b>${xnFlips.length} 维</b>（第 ${xnFlips.join("、")} 维）因为残差太大而<b>翻了号</b>（正变负、负变正）。如果残差只是「微调」，就不会出现这种情况——这正说明它是一个<b>平权的加法</b>，不是对输入的小幅修正。</p>
+
+    <h3 class="h">四、为什么非要「加」：两个硬理由</h3>
+    <table class="cur">
+      <tr><th>理由</th><th>一句话</th><th>如果改成替换会怎样</th></tr>
+      <tr><td class="l nw">信息不丢</td><td class="l">最坏情况子层输出全 0，X1 就等于 X0，模型至少维持原样、不会崩</td><td class="l">子层成了这一层<b>唯一</b>的信息来源，它一旦学偏，X0 里的原始信息永久丢失，且没有退路</td></tr>
+      <tr><td class="l nw">梯度有直路</td><td class="l">反传时 X1 对 X0 的导数含一项恒等于 1，梯度沿加法这一支直接流回浅层</td><td class="l">梯度必须穿过 y · c_proj 那一串矩阵乘法，几十层连乘后衰减到接近 0，浅层学不动</td></tr>
+    </table>
+    <p>换句话说：<b>残差把「学一个完整的新表示」降级成「学一个增量」</b>。增量通常比完整表示容易学得多——初始化时子层输出接近 0，网络一开始就近似于恒等映射，等于「先能跑通，再慢慢变好」。这就是能把几十层堆起来的前提。</p>
+    <div class="warn">一个必须记住的搭配：<b>残差后面必然紧跟一次 LayerNorm</b>。加法不保持尺度，每过一次残差数值就会涨一截（本页这一行标准差就从 ${n4(xnSd(rsX0))} 涨到 ${n4(xnSd(rsX1))}）；所以第 8 步的 ln_2、第 10 步的 ln_f 不是可选项——<b>残差负责「不丢」，LayerNorm 负责「不炸」，两者成对出现</b>。</div>
+
+    <h3 class="h">五、自测（点开看答案）</h3>
+    <details><summary>既然叫「残差」，为什么加的是 X0，而不是「X0 与目标值的差」？</summary>
+      <div class="ans">因为<b>目标值在推理时根本不知道</b>。「残差」这个名字来自训练视角：假设这一层<b>理想</b>的输出是 T，那子层要学的就是 <code>T − X0</code>，所以它输出的是「差值」。但前向计算时 T 未知，我们能做的只有一件事——<b>把子层算出来的差值加回 X0</b>，即 <code>X0 + (T − X0) = T</code>。所以式子里写的是加 X0，含义却是「加的是差值」。<b>名字描述的是子层学什么，式子描述的是怎么算。</b></div>
+    </details>
+    <details><summary>残差这一支为什么不能先归一化再相加？</summary>
+      <div class="ans">那会破坏残差的两个好处。<b>①信息</b>：LN 会把每一行压成均值 0、方差 1，原始幅度被抹掉，加回去的已经不是「原样的 X0」；<b>②梯度</b>：直路那一项的导数不再是恒等的 1，而是 LN 的雅可比矩阵，深层的梯度衰减问题又回来了。所以 Pre-LN 的规矩是：<b>子层吃归一化后的输入，残差加原样的输入</b>——归一化只影响「进子层的那一份」，不影响「绕过子层的那一份」。</div>
+    </details>
+    <details><summary>如果这一层的子层输出恰好是 0，X1 会变成什么？模型会坏吗？</summary>
+      <div class="ans"><b>X1 就等于 X0，模型不会坏。</b>这恰恰是残差设计的兜底：子层「什么都不做」是一个合法的、安全的解，网络退化成功底就是恒等映射，不会因为某一层没学好就整体崩掉。对比没有残差的结构，子层输出 0 意味着这一层的信息全部归零，后面所有层都得不到有效输入。<b>这也是为什么初始化时子层输出都接近 0</b>——让训练从「近似恒等」这个安全点出发。</div>
+    </details>
+  </section>`);
+
+  const l2In=H.X1[L], l2Out=H.ln_2[L];
   const l2Stat=r=>{const m=r.reduce((a,b)=>a+b,0)/r.length;const v=r.reduce((s,x)=>s+(x-m)*(x-m),0)/r.length;return{mean:m,varr:v,std:Math.sqrt(v+1e-5)};};
-  const l2InStat=l2Stat(l2In), l2OutStat=l2Stat(l2Out);
-  const l2Sum=l2In.reduce((a,b)=>a+b,0);
-  const l2Devs=l2In.map(v=>v-l2InStat.mean);
-  const l2Sqs=l2Devs.map(d=>d*d);
-  const l2Flips=l2In.map((v,j)=>(v>0)!==(l2Out[j]>0)?j:-1).filter(j=>j>=0);
-  const l2Rows=ids.map((_,i)=>({i,x0:l2Stat(H.X0[i]).std,x1:l2Stat(H.X1[i]).std,out:l2Stat(H.X1n2[i]).std}));
+  const l2InStat=l2Stat(l2In);
+  const l2Rows=ids.map((_,i)=>({i,x0:l2Stat(H.X0[i]).std,x1:l2Stat(H.X1[i]).std,out:l2Stat(H.ln_2[i]).std}));
   const l2Sds=l2Rows.map(r=>r.x1);
   const l2MaxIn=Math.max(...l2Sds), l2MinIn=Math.min(...l2Sds);
   qas.push(`<section class="step qa-step" id="s1o">
@@ -1638,7 +1619,7 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <p><b>LN</b> = Layer Normalization（层归一化），<b>2</b> = 这个模型里的第 2 次。它和第 2 步的 ln_1 是<b>同一个运算</b>，公式一字不差，唯一的区别是<b>喂进去的表换了</b>：ln_1 吃 X0，ln_2 吃 X1。</p>
     <div class="formula">ln_2 输出 = LayerNorm(X1)　　形状不变：${ids.length} 行 × ${D} 列
 每一行独立处理：mean、std 都由这一行的 ${D} 个数现算</div>
-    <p class="dim">归一化的结果在代码里叫 <b>X1n2</b>（X1 的 norm，#2 次）。命名有点绕，记住一条就够：<b>ln_1 只被 X0 用过一次，而 X1 后面会被两层分别归一化</b>——ln_2 是给前馈网络用的，第 10 步的 ln_f 才是给输出矩阵用的。</p>
+    <p class="dim">归一化的结果就直接叫 <b>ln_2</b>，和第 2 步的 ln_1 是同一种命名：<b>ln 的下标 = 第几次归一化</b>，不是 X 的下标——ln_1 作用在 X0 上，ln_2 作用在 X1 上，第 10 步的 ln_f 是第三次、作用在 X2 上。</p>
 
     <h3 class="h">二、为什么非要再来一次：残差把尺度顶大了</h3>
     <p>第 7 步的残差做了加法，加法不会自动保持尺度。看本页 ${ids.length} 行数据的标准差（每行 ${D} 个数的波动幅度）：</p>
@@ -1649,57 +1630,31 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <p>${ids.length} 行全部从 ${n4(l2MinIn)}~${n4(l2MaxIn)} 量级被拉回 <b>1.0000</b>。如果不做这一步，前馈网络（第 9 步的 W1、W2 两层矩阵）吃到的输入就会比 ln_1 之后大好几倍，相乘之后数值会继续放大；层数一多，指数增长直接溢出成 <code>Infinity</code> 或全变 0。<b>LayerNorm 是每个子层入口处的稳压器，一处都不能省。</b></p>
     <p class="dim">换个角度：残差保证信息<b>不丢</b>，LayerNorm 保证尺度<b>不炸</b>。这两件事正好互补，所以 Pre-LN 结构里每个子层前面都配一次 LN——一条 block 两次，全文共三次（最后一次是 ln_f）。</p>
 
-    <h3 class="h">三、名字对照：别把 X1n 和 X1n2 弄混</h3>
+    <h3 class="h">三、名字对照：X 的下标和 ln 的下标不是一回事</h3>
     <table class="cur">
       <tr><th>记号</th><th>等于什么</th><th>送去哪</th></tr>
       <tr><td class="l nw">X0</td><td class="l">wte + wpe</td><td class="l">被 ln_1 归一化</td></tr>
-      <tr><td class="l nw">X1n</td><td class="l">LN(X0) —— ln_1 的输出</td><td class="l">乘 Wq / Wk / Wv 得 Q / K / V</td></tr>
+      <tr><td class="l nw">ln_1</td><td class="l">LN(X0) —— 对 X0 归一化的结果</td><td class="l">乘 Wq / Wk / Wv 得 Q / K / V</td></tr>
       <tr><td class="l nw">X1</td><td class="l">X0 + y · c_proj —— 第一次残差</td><td class="l">被 ln_2 归一化</td></tr>
-      <tr><td class="l nw"><b>X1n2</b></td><td class="l"><b>LN(X1) —— ln_2 的输出（就是本节的主角）</b></td><td class="l">乘 W1，进前馈</td></tr>
+      <tr><td class="l nw"><b>ln_2</b></td><td class="l"><b>LN(X1) —— 对 X1 归一化的结果（就是本节的主角）</b></td><td class="l">乘 W1，进前馈</td></tr>
       <tr><td class="l nw">X2</td><td class="l">X1 + h2 —— 第二次残差</td><td class="l">被 ln_f 归一化，得到最终隐藏向量</td></tr>
     </table>
-    <div class="warn">最常见的误解：以为 <b>X1n 是「X1 归一化」</b>。不是。<b>X1n = LN(X0)</b>，它在第 2 步就产生了，比 X1 还早；<b>LN(X1) 叫 X1n2</b>。看名字时把数字下标和 n 分开读：<b>先看下标（第几代），再看有没有 n（归一化过）</b>。</div>
+    <div class="warn">容易看错的只有一点：<b>ln_2 的「2」是归一化的序号，不是 X 的下标</b>。ln_2 吃的是 <b>X1</b>（对一个已经加过一次残差的表做第二次归一化），不是 X2。同理 ln_f 吃 X2、ln_1 吃 X0——<b>每个 ln 的输入都是它前一个阶段的 X</b>。</div>
 
-    <h3 class="h">四、拿位置 ${L}「${CHARS[ids[L]]}」完整算一遍</h3>
-    <p>输入是 X1 的最后一行（第 7 步残差之后的 8 个数）：</p>
-    <div class="formula">X1[${L}] = ${l2In.map(v=>s4(v)).join("　")}</div>
-    <p>按 ln_1 完全相同的四步走：</p>
-    <div class="formula">① 求和：${l2In.map(v=>s4(v)).join(" ")} = ${n4(l2Sum)}
-　 mean = ${n4(l2Sum)} ÷ 8 = <b>${n4(l2InStat.mean)}</b>
-
-② 每个数减 mean：
-　 ${l2Devs.map(v=>s4(v)).join("　")}
-
-③ 各自平方：
-　 ${l2Sqs.map(v=>n4(v)).join("　")}
-　 求和 ÷ 8 = var = <b>${n4(l2InStat.varr)}</b>
-　 std = √(${n4(l2InStat.varr)} + 0.00001) = <b>${n4(l2InStat.std)}</b>
-
-④ 第 0 维代进去（γ=1、β=0）：
-　 (${s4(l2In[0])} − ${n4(l2InStat.mean)}) / ${n4(l2InStat.std)} = <b>${s4(l2Out[0])}</b></div>
-    <p>结果这一行是 ${l2Out.map(v=>s4(v)).join("　")}——均值为 ${n4(l2OutStat.mean)}、方差为 ${n4(l2OutStat.varr)}，两条都达标。注意<b>只有 ${l2Flips.length} 维翻了号</b>（${l2Flips.length?`第 ${l2Flips.join("、")} 维，` : ""}从 ${l2In.map((v,j)=>(v>0)?"+":"−").join("")} 变成 ${l2Out.map((v,j)=>(v>0)?"+":"−").join("")}）：减去均值只做了整体平移，维与维之间的相对大小顺序基本没动，这正是 LayerNorm 该有的样子。</p>
-
-    <h3 class="h">五、ln_1 和 ln_2 到底差在哪：拿同一维对比</h3>
+    <h3 class="h">四、ln_1 和 ln_2 到底差在哪：拿同一维对比</h3>
     <table class="cur">
       <tr><th>　</th><th>ln_1（第 2 步）</th><th>ln_2（第 8 步）</th></tr>
       <tr><td class="l nw">输入</td><td class="l">X0 —— 只含「这个字 + 位置」</td><td class="l">X1 —— 已混入上下文</td></tr>
       <tr><td class="l nw">位置 ${L} 第 0 维输入</td><td>${s4(H.X0[L][0])}</td><td>${s4(l2In[0])}</td></tr>
       <tr><td class="l nw">这一行均值 / 标准差</td><td>${s4(l2Stat(H.X0[L]).mean)} / ${n4(l2Stat(H.X0[L]).std)}</td><td>${s4(l2InStat.mean)} / ${n4(l2InStat.std)}</td></tr>
-      <tr><td class="l nw">输出第 0 维</td><td><b>${s4(H.X1n[L][0])}</b></td><td><b>${s4(l2Out[0])}</b></td></tr>
+      <tr><td class="l nw">输出第 0 维</td><td><b>${s4(H.ln_1[L][0])}</b></td><td><b>${s4(l2Out[0])}</b></td></tr>
       <tr><td class="l nw">输出用途</td><td class="l">→ Q / K / V</td><td class="l">→ W1 / W2 前馈</td></tr>
     </table>
-    <p>同一维、同一套公式，结果却一个 ${s4(H.X1n[L][0])}、一个 ${s4(l2Out[0])}——因为<b>归一化的是「这一行」的统计量，输入变了，mean 和 std 跟着变</b>，输出自然不同。LN 从不记忆任何东西，每次都是现算。</p>
-    <p class="dim">顺带一个容易忽略的点：ln_1 和 ln_2 <b>共用同一组 γ、β</b>（本页都是 1 和 0）。真实模型里每个 LayerNorm 有自己独立的 γ、β，因此参数表里会看到 <code>ln_1</code> 和 <code>ln_2</code> 两套；nanoGPT 的 <code>ln_f</code> 是第三次（本页的 ln_f）。</p>
-
-    <h3 class="h">六、ln_2 之后去哪</h3>
-    <div class="formula">X1 ──ln_2──▶ X1n2 ──×W1──▶ ReLU ──▶ h1 ──×W2──▶ h2
-                                        └── X2 = X1 + h2（第二次残差）</div>
-    <p>本页位置 ${L}：ln_2 输出第 0 维 ${s4(l2Out[0])}，经 W1 升到 8 维后 ReLU 把 ${H.h1[L].map((v,j)=>v===0?j:-1).filter(j=>j>=0).length} 维（第 ${H.h1[L].map((v,j)=>v===0?j:-1).filter(j=>j>=0).join("、")} 维）压成了 0，剩下的加到 X1 上，得到 X2 最后一行 ${H.X2[L].map(v=>s4(v)).join("　")}。</p>
-    <p class="dim">注意 ReLU 又让尺度变了（X2 这一行标准差 ${n4(l2Stat(H.X2[L]).std)}），所以第 10 步还得再来一次 ln_f 才交给输出矩阵——第三次归一化就是为它准备的。</p>
-
-    <h3 class="h">七、自测（点开看答案）</h3>
+    <p>同一维、同一套公式，结果却一个 ${s4(H.ln_1[L][0])}、一个 ${s4(l2Out[0])}——因为<b>归一化的是「这一行」的统计量，输入变了，mean 和 std 跟着变</b>，输出自然不同。LN 从不记忆任何东西，每次都是现算。</p>
+    <p class="dim">顺带两个容易忽略的点。<b>① 尺寸：</b>γ、β 各是一个<b>长度为 ${D} 的向量</b>（本页 ${D} 个数、GPT-2 是 768 个数），不是 ${D}×${D} 的矩阵——第 k 维只配一个缩放系数和一个平移量，各维互不交叉。也正因为它是「每维一个」而不是「每行一个」，${ids.length} 行共用同一份 γ、β，<b>参数量与序列长度、batch 大小都无关</b>。<b>② 套数：</b>本页 ln_1、ln_2、ln_f 三处<b>共用同一组</b>（都是 1 和 0）；真实模型每个 LayerNorm 各有独立的一套，所以参数表里会看到 <code>ln_1</code>、<code>ln_2</code>、<code>ln_f</code> 三套。每个 LN 是 768 个 γ（真带 bias 的训练里再加 768 个 β），GPT-2 small 一共 25 个 LN，合计 38,400 个；本页这三种全部固定成 1 和 0，<b>可学参数是 0 个</b>。</p>
+    <h3 class="h">五、自测（点开看答案）</h3>
     <details><summary>既然 ln_1 已经把 X0 归一化过了，为什么 X1 还要再归一化一次？</summary>
-      <div class="ans">因为<b>跑完注意力又加了一次残差</b>：X1 = X0 + y · c_proj。这一步的输入是 X1n（归一化过的），但加回来的 X0 是<b>没归一化</b>的原始值，两者相加后尺度重新变得随意。ln_1 的成果到这里已经用完了，ln_2 面对的是崭新的一组数。归一化只在<b>子层的入口</b>做，不是在出口做。</div>
+      <div class="ans">因为<b>跑完注意力又加了一次残差</b>：X1 = X0 + y · c_proj。这一步的输入是 ln_1（归一化过的），但加回来的 X0 是<b>没归一化</b>的原始值，两者相加后尺度重新变得随意。ln_1 的成果到这里已经用完了，ln_2 面对的是崭新的一组数。归一化只在<b>子层的入口</b>做，不是在出口做。</div>
     </details>
     <details><summary>ln_2 能不能改成「先归一化再加残差」？</summary>
       <div class="ans">那就是 <b>Post-LN</b>（早期 Transformer 论文的写法）：<code>LN(x + Sublayer(x))</code>。它不是不能跑，但对深层网络更难训，需要精心的学习率预热才不崩。现在主流是 <b>Pre-LN</b>（本页写法）：<code>x + Sublayer(LN(x))</code>——残差这一支保持原始数值，梯度可以一路直通到底，所以几十层也稳。<b>认准一个标志：残差加的是没归一化过的 X0 / X1，就是 Pre-LN。</b></div>
@@ -1709,14 +1664,14 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     </details>
   </section>`);
 
-  const x2X1=H.X1[L], x2H1=H.h1[L], x2H2=H.h2[L], x2Out=H.X2[L], x2Ln=H.X2n[L], x2In=H.X1n2[L];
-  const x2Pre=matmul(H.X1n2,W.W1);
+  const x2X1=H.X1[L], x2H1=H.h1[L], x2H2=H.h2[L], x2Out=H.X2[L], x2Ln=H.ln_f[L], x2In=H.ln_2[L];
+  const x2Pre=matmul(H.ln_2,W.W1);
   const x2Stat=r=>{const m=r.reduce((a,b)=>a+b,0)/r.length;const v=r.reduce((s,x)=>s+(x-m)*(x-m),0)/r.length;return{mean:m,varr:v,std:Math.sqrt(v+1e-5)};};
   const x2Zero=x2H1.map((v,j)=>v===0?j:-1).filter(j=>j>=0);
   const x2Flips=x2X1.map((v,j)=>(v>0)!==(x2Out[j]>0)?j:-1).filter(j=>j>=0);
   const x2Terms=x2H1.map((v,k)=>v*W.W2[k][0]);
   const x2Dot=x2Terms.reduce((a,b)=>a+b,0);
-  const x2Rows=ids.map((_,i)=>({i,x1:x2Stat(H.X1[i]).std,x2:x2Stat(H.X2[i]).std,out:x2Stat(H.X2n[i]).std}));
+  const x2Rows=ids.map((_,i)=>({i,x1:x2Stat(H.X1[i]).std,x2:x2Stat(H.X2[i]).std,out:x2Stat(H.ln_f[i]).std}));
   const x2StatOut=x2Stat(x2Out), x2StatLn=x2Stat(x2Ln);
   const x2Abs=r=>r.reduce((a,b)=>a+Math.abs(b),0);
   qas.push(`<section class="step qa-step" id="s1p">
@@ -1734,11 +1689,11 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <table class="cur">
       <tr><th>记号</th><th>等于什么</th><th>出现在</th></tr>
       <tr><td class="l nw">X1</td><td class="l">X0 + y · c_proj —— 第一次残差</td><td class="nw">第 7 步</td></tr>
-      <tr><td class="l nw">X1n2</td><td class="l">LN(X1) —— ln_2 的输出，进前馈的入口</td><td class="nw">第 8 步</td></tr>
-      <tr><td class="l nw">h1</td><td class="l">ReLU(X1n2 · W1) —— 前馈第一层，负值已归零</td><td class="nw">第 9 步</td></tr>
+      <tr><td class="l nw">ln_2</td><td class="l">LN(X1) —— 对 X1 归一化的结果，前馈的入口</td><td class="nw">第 8 步</td></tr>
+      <tr><td class="l nw">h1</td><td class="l">ReLU(ln_2 · W1) —— 前馈第一层，负值已归零</td><td class="nw">第 9 步</td></tr>
       <tr><td class="l nw">h2</td><td class="l">h1 · W2 —— 前馈第二层，还没加残差</td><td class="nw">第 9 步</td></tr>
       <tr><td class="l nw"><b>X2</b></td><td class="l"><b>X1 + h2 —— 第二次残差（本节主角）</b></td><td class="nw">第 9 步</td></tr>
-      <tr><td class="l nw">X2n</td><td class="l">LN(X2) —— ln_f 的输出，最后一行就是 h</td><td class="nw">第 10 步</td></tr>
+      <tr><td class="l nw">ln_f</td><td class="l">LN(X2) —— 对 X2 归一化的结果，最后一行就是 h</td><td class="nw">第 10 步</td></tr>
     </table>
     <div class="warn">h1、h2 <b>不是「第几代 X」</b>，而是前馈网络内部的中间量：它们不对应任何 X 下标，只在这两层矩阵之间存在。nanoGPT 之类代码里叫 <code>mlp</code> 的第一层输出和第二层输出，位置和本页的 h1、h2 一一对应。</div>
 
@@ -1752,8 +1707,8 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
           = ${s4(x2X1[0])} + (${s4(x2H2[0])}) = <b>${s4(x2Out[0])}</b></div>
     <p class="dim">这一行 ${D} 维里有 <b>${x2Flips.length} 维</b>因为 h2 太大而翻了号（第 ${x2Flips.join("、")} 维）——和第一次残差一样，残差连接不是「微调」，它允许子层的输出完全盖过原值。它的价值是<b>「不丢」</b>：X1 的原始 8 个数永远以加法的形式留在这里面。</p>
 
-    <h3 class="h">四、h2 是怎么从 X1n2 算出来的：升维 → ReLU → 降维</h3>
-    <p>前馈是<b>逐位置独立</b>做的：第 i 行只吃第 i 行，不同位置之间不通信（这一点和注意力正相反）。对位置 ${L} 这一行（X1n2 = ${x2In.map(v=>s4(v)).join("　")}）：</p>
+    <h3 class="h">四、h2 是怎么从 ln_2 算出来的：升维 → ReLU → 降维</h3>
+    <p>前馈是<b>逐位置独立</b>做的：第 i 行只吃第 i 行，不同位置之间不通信（这一点和注意力正相反）。对位置 ${L} 这一行（ln_2 = ${x2In.map(v=>s4(v)).join("　")}）：</p>
     <table class="cur">
       <tr><th>阶段</th><th>这一行发生了什么</th></tr>
       <tr><td class="l nw">① 升维</td><td class="l">乘 W1（8×8），得到 ${
@@ -1781,23 +1736,93 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     </table>
     <p>位置 ${L} 这一行：标准差从 ${n4(x2Stat(H.X1[L]).std)} 涨到 ${n4(x2StatOut.std)}，${D} 个绝对值之和从 ${n4(x2Abs(x2X1))} 涨到 ${n4(x2Abs(x2Out))}。每过一次残差，尺度就涨一截；层数一多，这种累积会变成数值溢出。所以<b>每个子层出口后面必然紧跟一次 LayerNorm</b>：注意力后面是 ln_2（第 8 步），前馈后面就是 ln_f（第 10 步）。</p>
     <p class="dim">顺带验证 ln_f 的输入输出：X2 这一行均值 ${n4(x2StatOut.mean)}、方差 ${n4(x2StatOut.varr)}；归一化后均值 ${n4(x2StatLn.mean)}、方差 ${n4(x2StatLn.varr)}——<b>均值 0、方差 1 又回来了</b>。${D} 个数从 ${x2Out.map(v=>s4(v)).join("　")} 变成 ${x2Ln.map(v=>s4(v)).join("　")}。</p>
-
-    <h3 class="h">六、X2 之后去哪：只剩 ln_f 和输出矩阵</h3>
-    <div class="formula">X1 ──ln_2──▶ X1n2 ──×W1──▶ ReLU ──▶ h1 ──×W2──▶ h2
-   └── X2 = X1 + h2（第二次残差）
-X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──▶ logits ──softmax──▶ 概率</div>
-    <p>第 11 步只用 <b>X2n 的最后一行</b>：位置 ${L} 是最后一个字「${CHARS[ids[L]]}」，它的 ${D} 维向量已经看全了「${ids.map(i=>CHARS[i]).join("")}」${ids.length} 个字（因果掩码保证不看后面），所以拿它乘 Wout（${D}×${CHARS.length}）得到 ${CHARS.length} 个字的分数 ${H.logits.map(v=>s4(v)).join("　")}。X2n 的其他 ${ids.length-1} 行在同一次前向里也算出来了，只是输出这一步用不到。</p>
-    <p class="dim">之后若要继续生成，模型会把挑出来的那个字拼到输入末尾，整个流程从 X0 重跑一遍——这就是「自回归」。单看一层 block，X0 → X1 → X2 是同一条流水线上的三个版本。</p>
-
-    <h3 class="h">七、自测（点开看答案）</h3>
-    <details><summary>既然 block 的出口是 X2，为什么第 11 步喂给输出矩阵的是 X2n 而不是 X2？</summary>
-      <div class="ans">因为<b>尺度</b>。X2 这一行标准差是 ${n4(x2StatOut.std)}，而输出矩阵的权重是在「输入差不多是单位尺度」的前提下训练出来的，直接喂会整体偏大。ln_f 把每一行拉回均值 0、方差 1，才和训练时的分布对上。X2 和 X2n 的形状、维序完全一样，X2n 就是 X2 的「标准化版本」——<b>不是新信息，只是换了尺度</b>。</div>
+    <h3 class="h">六、自测（点开看答案）</h3>
+    <details><summary>既然 block 的出口是 X2，为什么第 11 步喂给输出矩阵的是 ln_f 而不是 X2？</summary>
+      <div class="ans">因为<b>尺度</b>。X2 这一行标准差是 ${n4(x2StatOut.std)}，而输出矩阵的权重是在「输入差不多是单位尺度」的前提下训练出来的，直接喂会整体偏大。ln_f 把每一行拉回均值 0、方差 1，才和训练时的分布对上。X2 和 ln_f 的形状、维序完全一样，ln_f 就是 X2 的「标准化版本」——<b>不是新信息，只是换了尺度</b>。</div>
     </details>
-    <details><summary>为什么残差加的是 X1，而不是归一化过的 X1n2？</summary>
-      <div class="ans">这就是 Pre-LN 的规矩：<b>子层吃归一化后的输入，残差加原样的输入</b>。X1n2 = LN(X1) 已经把 X1 的幅度信息抹掉了（只剩「相对形状」），拿它当残差，等于每层都在把历史幅度重置，原始尺度再也回不来。而且 X1n2 进的是 W1、W2 那两级矩阵，数值尺度在子层内部已经被处理过；残差这一支要的是「原封不动的一路」，梯度才能一路直通到底。</div>
+    <details><summary>为什么残差加的是 X1，而不是归一化过的 ln_2？</summary>
+      <div class="ans">这就是 Pre-LN 的规矩：<b>子层吃归一化后的输入，残差加原样的输入</b>。ln_2 = LN(X1) 已经把 X1 的幅度信息抹掉了（只剩「相对形状」），拿它当残差，等于每层都在把历史幅度重置，原始尺度再也回不来。而且 ln_2 进的是 W1、W2 那两级矩阵，数值尺度在子层内部已经被处理过；残差这一支要的是「原封不动的一路」，梯度才能一路直通到底。</div>
     </details>
     <details><summary>如果把 h2 整体乘 2，X2 会变成 X1 + 2·h2，那 ln_f 的输出会变吗？</summary>
       <div class="ans"><b>会变。</b>先把题目里的说法纠正一下：h2 乘 2 之后是 <code>X2′ = X1 + 2·h2</code>，而 <code>2·X2 = 2·X1 + 2·h2</code>，两者差着整整一份 X1——所以 <b>X2 并不跟着原样翻倍</b>。也正因为这样，ln_f 的分子分母约不掉这个变化：把它整体缩放 k 倍 LN 才免疫，可这里改的是「加进来那一份的形状」（X1 没动、h2 变了），输出自然不同。顺带说明分工：<b>残差决定「加什么进来」，LayerNorm 只决定「压回多大」</b>。</div>
+    </details>
+  </section>`);
+
+  // —— 问答：前馈网络 ——
+  const ffIn=H.ln_2[L], ffPre=x2Pre[L], ffH1=H.h1[L], ffH2=H.h2[L], ffX2=H.X2[L];
+  const ffZero=ffH1.map((v,j)=>v===0?j:-1).filter(j=>j>=0);
+  const ffW1Col=W.W1.map(r=>r[0]), ffW2Col=W.W2.map(r=>r[0]);
+  const ffTerms1=ffIn.map((v,k)=>v*ffW1Col[k]);
+  const ffTerms2=ffH1.map((v,k)=>v*ffW2Col[k]);
+  const ffDot1=ffTerms1.reduce((a,b)=>a+b,0);
+  const ffDot2=ffTerms2.reduce((a,b)=>a+b,0);
+  const ffAbs=r=>r.reduce((a,b)=>a+Math.abs(b),0);
+  const ffPerLayer=D*DFF+DFF*D;
+  qas.push(`<section class="step qa-step" id="s1t">
+    <div class="stephead"><span class="num">${QALABEL["s1t"]}</span><h2>前馈网络是什么</h2></div>
+    <div class="qa-q"><span class="pt">提问</span>第 9 步写的是「h1 = ReLU(ln_2 · W1)，X2 = X1 + h1 · W2」，中间那两层矩阵叫前馈网络。前馈网络是什么？为什么非要两层、还要夹一个 ReLU？</div>
+
+    <h3 class="h">一、一句话：前馈 = 每个位置各自走一遍「升维 → 非线性 → 降维」</h3>
+    <p><b>前馈网络（Feed-Forward Network，FFN）</b>在 Transformer 里就是两层全连接：先把 ${D} 维向量<b>升</b>到一个更宽的中间层，过一下非线性，再<b>降</b>回 ${D} 维。它和注意力分工很干净：</p>
+    <table class="cur">
+      <tr><th>子层</th><th>做的事</th><th>位置之间</th></tr>
+      <tr><td class="l nw">注意力（第 3–7 步）</td><td class="l">把<b>别的位置</b>的信息汇总过来</td><td class="l"><b>互相通信</b>（每个位置看所有前面的位置）</td></tr>
+      <tr><td class="l nw"><b>前馈（第 9 步）</b></td><td class="l">把<b>自己这一行</b>的 ${D} 个数重新加工一遍</td><td class="l"><b>各算各的</b>（第 i 行只吃第 i 行）</td></tr>
+    </table>
+    <div class="formula">h1 = ReLU(ln_2 · W1) 　${D} 维 → ${DFF} 维（升到中间层 + 非线性）<br>
+h2 = h1 · W2　　　　　　${DFF} 维 → ${D} 维（降回原宽度）<br>
+X2 = X1 + h2　　　　　　残差，与第 7 步同一个套路</div>
+    <p class="dim">本页为了手算，中间宽度取 <code>DFF = ${DFF}</code>，正好和 <code>D</code> 一样宽，「升/降」在数字上看不出来；真实模型这里是 <b>4 倍</b>（768 → 3072 → 768），下面第二节解释为什么一定要比原来宽。</p>
+    <p>所以「前馈」这个名字里的 <b>feed-forward</b> 是相对「反馈」说的：信息只朝一个方向流，没有循环、不回头。业界一般认为<b>事实知识主要存在 W1、W2 这两层权重里</b>——注意力负责「把相关的字拉到一起」，前馈负责「拿这些字去查脑子里的知识」。</p>
+
+    <h3 class="h">二、为什么要「先升维再降维」</h3>
+    <p>真实模型里中间层比输入宽（GPT-2 是 768 → 3072 → 768）。升维不是装饰，它给了模型一块「草稿纸」：</p>
+    <table class="cur">
+      <tr><th>写法</th><th>会发生什么</th></tr>
+      <tr><td class="l nw">只有一层：<code>h = ReLU(x · W1)</code></td><td class="l">维度不变，但每个特征只能做一次线性组合，能表达的变换有限</td></tr>
+      <tr><td class="l nw">两层但没激活：<code>x · W1 · W2</code></td><td class="l">两个矩阵乘法可以合并成一个 <code>W1·W2</code>，<b>等于白加一层</b>，表达能力没有任何提升</td></tr>
+      <tr><td class="l nw"><b>两层 + ReLU</b>（本页）</td><td class="l">中间那 ${DFF} 维里每一维都是输入的一个「特征探测器」，ReLU 决定哪些探测器生效、哪些静默，再按 W2 组合回 ${D} 维</td></tr>
+    </table>
+    <p class="dim">这就是为什么激活函数<b>不能省</b>：它是整条前馈里唯一的非线性。没有它，<code>x · W1 · W2 = x · (W1·W2)</code>，两层等价于一层，参数量翻倍却一点新东西都学不到。第 9 步之所以能说「前馈在查知识」，前提就是 ReLU 把中间层切成了一段段不同的「特征组合」。</p>
+
+    <h3 class="h">三、拿位置 ${L}「${CHARS[ids[L]]}」走一遍</h3>
+    <p>输入是第 8 步归一化后的 ln_2 这一行：${ffIn.map(v=>s4(v)).join("　")}。三步走完：</p>
+    <table class="cur">
+      <tr><th>阶段</th><th>这一行发生了什么</th></tr>
+      <tr><td class="l nw">① 升维</td><td class="l">乘 W1（${D}×${DFF}），得到 ${ffPre.map(v=>s4(v)).join("　")}</td></tr>
+      <tr><td class="l nw">② ReLU</td><td class="l"><b>${ffZero.length} 维</b>被压成 0（第 ${ffZero.join("、")} 维），得到 h1 = ${ffH1.map(v=>s4(v)).join("　")}</td></tr>
+      <tr><td class="l nw">③ 降维</td><td class="l">h1 乘 W2（${DFF}×${D}），得到 h2 = ${ffH2.map(v=>s4(v)).join("　")}</td></tr>
+      <tr><td class="l nw">④ 残差</td><td class="l">X2 = X1 + h2 = ${ffX2.map(v=>s4(v)).join("　")}</td></tr>
+    </table>
+    <p>第 1 维的算法，就是 ln_2 的 ${D} 个数分别乘 W1 第 1 列的 ${D} 个权重再相加：</p>
+    <table class="cur">
+      <tr><th>k</th>${ffIn.map((v,k)=>`<th>${k}</th>`).join("")}</tr>
+      <tr><th class="rh">ln_2[${L}][k]</th>${ffIn.map(v=>`<td>${s4(v)}</td>`).join("")}</tr>
+      <tr><th class="rh">W1[k][1]</th>${ffW1Col.map(v=>`<td>${s4(v)}</td>`).join("")}</tr>
+      <tr><th class="rh">乘积</th>${ffTerms1.map(v=>`<td>${s4(v)}</td>`).join("")}</tr>
+    </table>
+    <div class="formula">升维后第 1 维 = Σ 乘积 = <b>${s4(ffDot1)}</b>${ffDot1>0?`　→ ReLU 原样保留`:`　→ ReLU 压成 0`}</div>
+    <p class="dim">降维那一层同理：h2 第 0 维 = h1 的 ${DFF} 个数分别乘 W2 第 0 列再相加 = <b>${s4(ffDot2)}</b>。注意被 ReLU 归零的那 ${ffZero.length} 维，它们的乘积全是 0——<b>这些中间特征对 h2 没有任何贡献</b>，这就是「哪些知识被调用」在数值上的样子。</p>
+
+    <h3 class="h">四、参数量：前馈是每层最重的一块</h3>
+    <table class="cur">
+      <tr><th>量</th><th>本页</th><th>GPT-2 Small</th></tr>
+      <tr><td class="l nw">中间宽度</td><td class="nw">DFF = ${DFF}</td><td class="nw">4 × 768 = 3072</td></tr>
+      <tr><td class="l nw">单层参数量</td><td class="nw">${D}×${DFF} + ${DFF}×${D} = <b>${ffPerLayer}</b></td><td class="nw">768×3072×2 = <b>4,718,592</b></td></tr>
+      <tr><td class="l nw">占一层 block 的比例</td><td class="nw">—</td><td class="nw">约 <b>2/3</b>（注意力只有 4×768×768 ≈ 236 万）</td></tr>
+      <tr><td class="l nw">12 层合计</td><td class="nw">${ffPerLayer}（本页只有 1 层）</td><td class="nw">56,623,104（≈ 5662 万，整个模型约 1.24 亿）</td></tr>
+    </table>
+    <div class="warn">一个常见误解：<b>「前馈网络只是给注意力打杂的」</b>。恰恰相反——按参数量算，前馈是每一层里<b>最大</b>的一块，GPT-2 里它占了全模型参数的四成多。业界的做法是把它理解成「键值记忆」：W1 的每一列是一个「查询模式」，W2 的每一行是「检索到的内容」，ReLU 决定这次查中哪几个。这也是为什么改模型规模时，中间宽度常被当成主要旋钮。</div>
+
+    <h3 class="h">五、自测（点开看答案）</h3>
+    <details><summary>把 ReLU 去掉、只留两层矩阵，会有什么后果？</summary>
+      <div class="ans"><b>等价于只有一层。</b>因为 <code>(x · W1) · W2 = x · (W1 · W2)</code>，括号可以任意结合，两个矩阵完全可以先乘成一个 <code>W1·W2</code> 再作用到 x 上。参数量还是那么多，但能表达的变换和一层完全相同——训练时会发现它学到的就是某个单一矩阵。<b>所以前馈「至少两层 + 一个非线性」是最小配置，ReLU（或 GELU）不是可选装饰，是结构性的必需品。</b>顺带一提：多层也能这样合并，无论堆多少层线性变换，都塌缩成一个矩阵。</div>
+    </details>
+    <details><summary>为什么前馈能「各位置独立算」，注意力却不能？</summary>
+      <div class="ans">因为需求不同。<b>注意力</b>的任务是「把上下文汇总到当前位」，它必须让第 i 行看到第 j 行，所以每一步都依赖别的行——用 att（${ids.length}×${ids.length}）去混 V。<b>前馈</b>的任务是「拿着已经汇总好的这一行去查知识」，W1、W2 是<b>所有位置共用</b>的一套权重，第 i 行只吃自己那一行，不碰别人。这个设计很省：不管序列多长，前馈的参数量都是 <code>${D}×${DFF}×2</code>，与长度无关；计算时还能把 ${ids.length} 行一次性送进矩阵，GPU 上非常高效。</div>
+    </details>
+    <details><summary>中间宽度 DFF 为什么取 4 倍？取 1 倍或 16 倍会怎样？</summary>
+      <div class="ans"><b>4 倍是经验值，不是硬规定。</b>取 1 倍（本页的 <code>${DFF}=${D}</code>）能跑，但中间层的「草稿纸」太小，能同时激活的特征组合有限；取 16 倍会成倍增加参数（一层就是 <code>${D}×16${D}×2</code>），显存和训练成本都顶不住，而收益很快饱和。所以主流模型（GPT-2、GPT-3、LLaMA 早期）都用 4 倍。<b>LLaMA 后期改成了另一种比例（如 8/3 倍再对齐到某个整数）</b>，靠的是更省参数的 SwiGLU 结构——但「升维 → 非线性 → 降维」这个骨架没有变。本页取 ${DFF}=${D} 纯粹是为了手算方便：8 维升到 8 维，表格还能一屏放下，而算法的每一个字都和 3072 时一样。</div>
     </details>
   </section>`);
 
@@ -1807,7 +1832,6 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
   const x3Sum=x3Log.reduce((a,b)=>a+b,0);
   const x3H=H.last, x3Col=W.Wout.map(r=>r[0]);
   const x3Prods=x3H.map((v,k)=>v*x3Col[k]);
-  const x3Dot=x3Prods.reduce((a,b)=>a+b,0);
   qas.push(`<section class="step qa-step" id="s1q">
     <div class="stephead"><span class="num">${QALABEL["s1q"]}</span><h2>logits 是什么</h2></div>
     <div class="qa-q"><span class="pt">提问</span>第 11 步写的是「logits = h · Wout」，算出来 ${CHARS.length} 个数。logits 是什么？它和概率到底是什么关系？</div>
@@ -1816,7 +1840,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
     <p><b>logit</b> 这个词来自统计学（logistic 回归里的 log-odds），在本页只有一个意思：<b>输出矩阵的直接输出、还没经过 softmax 的一组实数</b>。它可以为正也可以为负，可以很大也可以很小，<b>${CHARS.length} 个数加起来也没有任何意义</b>——它表达的是「谁更像下一个字」的相对排名，还不是比例。</p>
     <div class="formula">logits = h · Wout
    h（1×${D}） × Wout（${D}×${CHARS.length}） → ${CHARS.length} 个实数，一个字一个</div>
-    <p>为什么不直接输出概率：<b>矩阵乘法只会加法和乘法，天生造不出「非负、合计 1」这种约束</b>。要概率必须另起一步做 softmax；把它拆开，模型内部才有机会在中间插温度缩放、top-k 截断这些操作。<b>所以第 11 步的页面只有这 ${CHARS.length} 个分数，一个百分号都没有</b>——概率要到第 12 步才出现。</p>
+    <p>为什么不直接输出概率：<b>矩阵乘法只会加法和乘法，天生造不出「非负、合计为1」这种约束</b>。要概率必须另起一步做 softmax；把它拆开，模型内部才有机会在中间插温度缩放、top-k 截断这些操作。<b>所以第 11 步的页面只有这 ${CHARS.length} 个分数，一个百分号都没有</b>——概率要到第 12 步才出现。</p>
 
     <h3 class="h">二、形状：8 维隐藏向量 → ${CHARS.length} 个字的分数</h3>
     <table class="cur">
@@ -1827,18 +1851,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
     </table>
     <p>本页这一行是 ${x3Log.map(v=>s4(v)).join("　")}，依次对应「${CHARS.join("」「")}」。真实模型只是把 ${CHARS.length} 换成词表大小（5 万~15 万），算法一个字都不变。</p>
 
-    <h3 class="h">三、拿「${CHARS[0]}」的分数完整算一遍</h3>
-    <p>「${CHARS[0]}」对应第 0 列——第 11 步点开第一个格子看到的那一串，就是下面这张表：</p>
-    <table class="cur">
-      <tr><th>k</th>${x3H.map((v,k)=>`<th>${k}</th>`).join("")}</tr>
-      <tr><th class="rh">h[k]</th>${x3H.map(v=>`<td>${s4(v)}</td>`).join("")}</tr>
-      <tr><th class="rh">Wout[k][0]</th>${x3Col.map(v=>`<td>${s4(v)}</td>`).join("")}</tr>
-      <tr><th class="rh">乘积</th>${x3Prods.map(v=>`<td>${s4(v)}</td>`).join("")}</tr>
-    </table>
-    <div class="formula">logits[0] = Σ 乘积 = (${s4(x3Dot)}) = <b>${s4(x3Log[0])}</b></div>
-    <p class="dim">其余 ${CHARS.length-1} 个字一模一样：换一列、乘一遍。这也是第 11 步那 ${CHARS.length} 个格子每格都能点开的原因——每个分数都是一次完整的「8 个数 × 8 个权重」。</p>
-
-    <h3 class="h">四、三个常见误解</h3>
+    <h3 class="h">三、3个常见误解</h3>
     <table class="cur">
       <tr><th>误解</th><th>实际情况</th></tr>
       <tr><td class="l">logits 就是概率</td><td class="l">不是。本页 ${CHARS.length} 个加起来是 ${n4(x3Sum)}，不是 100%；而且有负数（最低 ${s4(x3Log[x3MinI])}）</td></tr>
@@ -1846,14 +1859,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
       <tr><td class="l">负数代表「不可能」</td><td class="l">不是。exp 之后永远 &gt; 0：最低的「${CHARS[x3MinI]}」${s4(x3Log[x3MinI])} 仍有 ${pct(x3P[x3MinI])} 的概率</td></tr>
     </table>
     <div class="warn">一句话记法：<b>logits 是「分数」，softmax 是「把分数换算成比例」；分数可以是负的、不合计为 1，比例才必须是。</b></div>
-
-    <h3 class="h">五、logits 之后去哪</h3>
-    <div class="formula">h ──×Wout──▶ logits ──÷T──▶ 缩放后的分数 ──softmax──▶ top-k 截断 ──▶ 采样
-   （第 11 步）                                              （第 12 步）</div>
-    <p>第 12 步的温度 T 是<b>直接作用在 logits 上的</b>：算的是 exp(z_i / T) / Σ exp(z_j / T)。T 小于 1 把差距放大（分布更尖、更确定），T 大于 1 把差距压平（更分散、更随机）——「严肃任务调低温度、创作调高温度」调的就是这一步。softmax 逐项展开的算法见 <a href="#s1l">Q-5-1</a>。</p>
-    <p class="dim">顺带一句规模感：真实模型的这一层是 4096 × 词表大小，一次性算出十几万个 logit，然后只按概率挑一个——这是生成时每一 token 都要付的固定算力开销。参数上它并不另算：nanoGPT 让 <code>lm_head</code> 与 <code>wte</code> 共享权重，所以这十几万个分数用的就是词向量那张表。</p>
-
-    <h3 class="h">六、自测（点开看答案）</h3>
+    <h3 class="h">四、自测（点开看答案）</h3>
     <details><summary>给 ${CHARS.length} 个 logit 全部加 10，概率会变吗？</summary>
       <div class="ans"><b>不会变。</b>softmax 的分子分母同时乘上 e<sup>10</sup>，约掉了——它只看 logit 之间的差。所以 logit 的<b>绝对大小</b>读不出任何东西，能读的只有「谁比谁高多少」。</div>
     </details>
@@ -1861,7 +1867,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
       <div class="ans"><b>不是。</b>负号只说明它排得靠后，压不过别的字。exp(${n4(x3Log[x3MinI])}) 仍然是正数，归一化后它还有 ${pct(x3P[x3MinI])} 的概率；只要温度调高或 top-k 放宽，它完全可能被采样到。要让一个字真的「不可能」，得在 softmax 之后把它的概率强制置 0（掩码），或者让 logit 趋近 −∞。</div>
     </details>
     <details><summary>既然 logits 已经是「谁更像下一个字」的排名，为什么不直接拿它当概率、非要多算一步 softmax？</summary>
-      <div class="ans">因为 logits 不满足概率的两条硬要求。<b>①有负数</b>（本页最低 ${s4(x3Log[x3MinI])}），没法解释成比例；<b>②合计不是 1</b>（本页合计 ${n4(x3Sum)}），不能直接拿来做随机抽样。softmax 是「把任意实数变成非负、合计 1」的单调变换：它在变成比例的同时<b>严格保持原来的大小顺序</b>，谁的 logit 大，谁的概率就一定大。而 exp 这个形状又让「领先一点」变成「领先好几倍」，正好符合「越像就越该被选中」的直觉。</div>
+      <div class="ans">因为 logits 不满足概率的两条硬要求。<b>①有负数</b>（本页最低 ${s4(x3Log[x3MinI])}），没法解释成比例；<b>②合计不是 1</b>（本页合计 ${n4(x3Sum)}），不能直接拿来做随机抽样。softmax 是「把任意实数变成非负、合计为1」的单调变换：它在变成比例的同时<b>严格保持原来的大小顺序</b>，谁的 logit 大，谁的概率就一定大。而 exp 这个形状又让「领先一点」变成「领先好几倍」，正好符合「越像就越该被选中」的直觉。</div>
     </details>
   </section>`);
 
@@ -1872,7 +1878,6 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
   const x4Sum=x4Exps.reduce((a,b)=>a+b,0);
   const x4dT1K6=dist(x4Log,1,6), x4dT05K6=dist(x4Log,0.5,6), x4dT2K6=dist(x4Log,2,6), x4dT1K2=dist(x4Log,1,2);
   const x4Top=x4dT1K6.order, x4MaxI=x4Top[0], x4MinI=x4Top[x4Top.length-1];
-  const p2=v=>(v*100).toFixed(2)+"%";
   const x4Def=dist(x4Log,ui.temp,ui.k);           // 第 12 步打开时的默认设置
   const x4DefCum=(()=>{let s=0;return x4Def.probs.map(p=>s+=p);})();
   qas.push(`<section class="step qa-step" id="s1r">
@@ -1880,8 +1885,8 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
     <div class="qa-q"><span class="pt">提问</span>第 12 步的公式写的是「probs[i] = exp(z_i / T) / Σ_{j∈top-k} exp(z_j / T)」。probs[i] 是什么？下标 i 和 j 分别指什么，T 和 top-k 又改了什么？</div>
 
     <h3 class="h">一、一句话：probs[i] 是「第 i 个字被选中的概率」</h3>
-    <p><b>p</b> = probability（概率），<b>i</b> = 字表里的第几个字。它没有任何新运算是属于它自己的——<b>probs[i] 就是 softmax 的输出</b>，把 logits 换算成「合计 100% 的比例」之后，落在第 i 个字头上的那一份。</p>
-    <div class="formula">z_i ──softmax──▶ probs[i]　　　probs[i] = exp(z_i) / Σ_j exp(z_j)
+    <p><b>p</b> = probability（概率），<b>i</b> = 字表里的第几个字。它没有任何新运算是属于它自己的——<b>probs[i] 就是 softmax 的输出</b>，把 logits 换算成「合计为 100% 的比例」之后，落在第 i 个字头上的那一份。</p>
+    <div class="formula">probs[i] = exp(z_i) / Σ_j exp(z_j)
    probs[i] 是 0~1 的小数；${CHARS.length} 个字加起来正好 1</div>
     <p>本页不加截断时的概率是 ${x4P.map(v=>pct(v)).join("　")}，依次对应「${CHARS.join("」「")}」。最大的是「${CHARS[x4MaxI]}」${pct(x4P[x4MaxI])}，最小的是「${CHARS[x4MinI]}」${pct(x4P[x4MinI])}。</p>
 
@@ -1895,32 +1900,19 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
       <tr><td class="l nw">T</td><td class="l">温度，先作用在 logit 上：把 z_i 换成 z_i / T</td><td class="l">第 12 步滑块，默认 1.00</td></tr>
       <tr><td class="l nw">top-k</td><td class="l">只保留分数最高的 k 个字，其余 probs[i] 直接记 0</td><td class="l">第 12 步滑块，默认 5</td></tr>
     </table>
-    <p class="dim">公式下面那个「j∈top-k」就是在说：分母只对留下来的字求和，不是对全部 ${CHARS.length} 个求和——这一点后面第四节展开。</p>
+    <p class="dim">公式下面那个「j∈top-k」就是在说：分母只对留下来的字求和，不是对全部 ${CHARS.length} 个求和——这一点后面第三节展开。</p>
 
-    <h3 class="h">三、拿本页数据算一遍 probs[0]（也就是「${CHARS[0]}」）</h3>
-    <p>先把 ${CHARS.length} 个 logit 各自取 exp（页面内部先减去最大值再取，防止数值溢出，结果不变）：</p>
-    <table class="cur">
-      <tr><th>字</th><th>z</th><th>exp(z − max)</th><th>probs[i]</th></tr>
-      ${CHARS.map((c,i)=>`<tr><td class="nw">${c}</td><td>${s4(x4Log[i])}</td><td>${n4(x4Exps[i])}</td><td><b>${pct(x4P[i])}</b></td></tr>`).join("")}
-      <tr><td></td><th>合计</th><td>${n4(x4Sum)}</td><td><b>100.0%</b></td></tr>
-    </table>
-    <div class="formula">probs[0] = exp(${n4(x4Log[0])} − ${n4(x4Max)}) / ${n4(x4Sum)}
-    = exp(${n4(x4Log[0]-x4Max)}) / ${n4(x4Sum)} = ${n4(x4Exps[0])} / ${n4(x4Sum)} = <b>${p2(x4P[0])}</b></div>
-    <p class="dim">分子里减去的 ${n4(x4Max)} 是 ${CHARS.length} 个 logit 里最大的那个，所以分子最大不超过 1；分母是所有分子之和 ${n4(x4Sum)}，于是每个 probs[i] 都落在 0~1 之间。减 max 只是为了数值上不溢出，除以总和之后结果与 <code>exp(z_i)/Σexp(z_j)</code> 完全等价。</p>
-    <p>再算一个靠后的：probs[${x4MinI}]（「${CHARS[x4MinI]}」）= ${n4(x4Exps[x4MinI])} ÷ ${n4(x4Sum)} = <b>${p2(x4P[x4MinI])}</b>。同一个分母，所以<b>分子越大，probs[i] 越大，排名和 logit 完全一致</b>。</p>
-    <p class="dim">顺手验一条恒等式：${CHARS.length} 个 probs[i] 相加 = ${(x4P.reduce((a,b)=>a+b,0)*100).toFixed(2)}%。这不是巧合——分母本来就是所有分子之和，归一化之后必然加起来是 1。</p>
-
-    <h3 class="h">四、T 和 top-k 一改，probs[i] 跟着变</h3>
+    <h3 class="h">三、T 和 top-k 一改，probs[i] 跟着变</h3>
     <p>logits 一个字都不动，只换旋钮。下面四列是同一组 logit 在四种设置下的 probs[i]：</p>
     <table class="cur">
       <tr><th>字</th><th>z</th><th>T=1 k=${CHARS.length}</th><th>T=0.5 k=${CHARS.length}</th><th>T=2 k=${CHARS.length}</th><th>T=1 k=2</th></tr>
       ${CHARS.map((c,i)=>`<tr><td class="nw">${c}</td><td>${s4(x4Log[i])}</td><td>${pct(x4dT1K6.probs[i])}</td><td>${pct(x4dT05K6.probs[i])}</td><td>${pct(x4dT2K6.probs[i])}</td><td>${pct(x4dT1K2.probs[i])}</td></tr>`).join("")}
     </table>
     <p><b>T 改的是分母的形状</b>：T=0.5 相当于把每个 logit 乘 2，差距被放大，「${CHARS[x4MaxI]}」从 ${pct(x4dT1K6.probs[x4MaxI])} 涨到 ${pct(x4dT05K6.probs[x4MaxI])}；T=2 相当于把差距砍半，它又掉到 ${pct(x4dT2K6.probs[x4MaxI])}。<b>probs[i] 的总和始终是 100%</b>，只是重新分配。</p>
-    <p><b>top-k 改的是分母的范围</b>：k=2 时只留分数最高的「${CHARS[x4Top[0]]}」和「${CHARS[x4Top[1]]}」，其余 ${CHARS.length-2} 个 probs[i] 直接置 0，留下这两个<b>重新归一化</b>到合计 100%——变成 ${pct(x4dT1K2.probs[x4Top[0]])} / ${pct(x4dT1K2.probs[x4Top[1]])}，比原来的 ${pct(x4P[x4Top[0]])} / ${pct(x4P[x4Top[1]])} 都大。<b>不是把被截掉的那几份扔了，而是按比例分给了活下来的。</b></p>
+    <p><b>top-k 改的是分母的范围</b>：k=2 时只留分数最高的「${CHARS[x4Top[0]]}」和「${CHARS[x4Top[1]]}」，其余 ${CHARS.length-2} 个 probs[i] 直接置 0，留下这两个<b>重新归一化</b>到合计为100%——变成 ${pct(x4dT1K2.probs[x4Top[0]])} / ${pct(x4dT1K2.probs[x4Top[1]])}，比原来的 ${pct(x4P[x4Top[0]])} / ${pct(x4P[x4Top[1]])} 都大。<b>不是把被截掉的那几份扔了，而是按比例分给了活下来的。</b></p>
     <p class="dim">有一点容易误会：top-k 之外的字 probs[i] 是 0，但<b>0 不等于「模型认为不可能」</b>，只是被截断了。把 k 调回去，它立刻恢复原值。</p>
 
-    <h3 class="h">五、别和第 4、5 步的 i 混了</h3>
+    <h3 class="h">四、别和第 4、5 步的 i 混了</h3>
     <p>同一个字母在这个页面里出现过两种身份，读公式时要看上下文：</p>
     <table class="cur">
       <tr><th>出现在</th><th>i 是什么</th><th>j 是什么</th></tr>
@@ -1929,7 +1921,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
     </table>
     <p>简单记：<b>注意力里的 i 是「第几个位置」，softmax 输出里的 i 是「第几个字」</b>。前者一行 8 个数，后者一个字一个概率——形状就不一样。</p>
 
-    <h3 class="h">六、probs[i] 之后：真正决定输出的是它</h3>
+    <h3 class="h">五、probs[i] 之后：真正决定输出的是它</h3>
     <p>第 12 步把 probs[i] 排成一条 0~100% 的轴，抽一个随机数 r 落在哪一段，就选哪个字。下表是打开页面时的默认设置（T=${ui.temp.toFixed(2)}、top-k=${ui.k}）：</p>
     <table class="cur">
       <tr><th>字</th><th>probs[i]</th><th>累积区间（r 落在这里就选它）</th></tr>
@@ -1938,7 +1930,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
     <p>「${CHARS[x4MaxI]}」一个人占掉${x4Def.probs[x4MaxI]>=0.49?"一半":"最大一块"}区间，所以采样出来十次大约 ${Math.round(x4Def.probs[x4MaxI]*10)} 次是它。被 top-k 截掉的「${x4Def.order.slice(ui.k).map(i=>CHARS[i]).join("、")}」区间长度为 0，永远抽不到——但这是旋钮截的，不是模型算出来的。</p>
     <p class="dim">真实模型这一步有十几万个 probs[i]，算完只取一个；然后把这个字拼回输入，从头再跑一遍。所谓「大模型在预测下一个字」，预测的就是这张 probs[i] 表。</p>
 
-    <h3 class="h">七、自测（点开看答案）</h3>
+    <h3 class="h">六、自测（点开看答案）</h3>
     <details><summary>${CHARS.length} 个 probs[i] 加起来为什么一定是 1？</summary>
       <div class="ans">因为分母就是 ${CHARS.length} 个分子的和：<code>Σ probs[i] = Σ exp(z_i) / Σ exp(z_j) = 1</code>。分子逐个换成具体数也看得出来：${x4Exps.map(v=>n4(v)).join(" + ")} = ${n4(x4Sum)}，而每个 probs[i] 就是自己的那一份除以 ${n4(x4Sum)}，${CHARS.length} 份合起来当然正好是一整个。这也是它和 logits 最大的区别——logits 合计是 ${n4(x4Sum)} 这种没意义的数，probs[i] 合计必须是 1。</div>
     </details>
@@ -1966,7 +1958,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
   `));
 
   out.push(stepCard("s5",`
-    <p>每行做 <a href="#s1l">softmax</a>，把分数变成非负、合计 100% 的权重。颜色越深 = 越关注。</p>
+    <p>每行做 <a href="#s1l">softmax</a>，把分数变成非负、合计为 100% 的权重。颜色越深 = 越关注。</p>
     ${block("<a href=\"#s1l\">att</a> = <a href=\"#s1l\">softmax</a>(att)",`<table class="heat">
       <tr><th></th>${rowLab.map(c=>`<th>${c}</th>`).join("")}</tr>
       ${H.A.map((row,i)=>`<tr><th>${rowLab[i]}</th>${
@@ -1982,29 +1974,28 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
   `));
 
   out.push(stepCard("s6",`
-    <p>把注意力权重当成系数，对 V（就是第 3 步中的 V）的 ${ids.length} 行做加权平均。权重合计 1，所以输出一定落在这些 V 之间，不会失控。</p>
+    <p>把注意力权重当成系数，对 V（就是第 3 步中的 V）的 ${ids.length} 行做加权平均。权重合计为1，所以输出一定落在这些 V 之间，不会失控。</p>
     ${block("<a href=\"#s1m\">y</a> = att · V",mtable(H.y,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="H" data-i="'+i+'" data-j="'+j+'"':""}),probeY(H,L,0))}
     <div class="note">到这里，位置 ${L} 的向量已经把整句话的相关信息「汇总」进来了——它不再是孤立的「${CHARS[ids[L]]}」，而是「带上文的 ${CHARS[ids[L]]}」。</div>
   `));
 
   out.push(stepCard("s7",`
-    <p>汇总结果先乘一个投影矩阵，再<b>加回原始 X0</b>。残差的意义：子层只需学「增量」，原始信息不被覆盖——这是能把几十层堆起来的前提。</p>
+    <p>汇总结果先乘一个投影矩阵，再<b>加上原始的 X0</b>。<b><a href="#s1s">残差</a></b>的意义：子层只需学「增量」，原始信息不被覆盖——这是能把几十层堆起来的前提。</p>
     ${block("c_proj（8×8，纵向是列：第 j 列 × y 得第 j 维）",mtable(W.c_proj,{rowLabels:dimLab,colLabels:dimLab,
       cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="c_proj" data-i="7" data-j="0"':""}),probeWeight("c_proj",7,0))}
-    <p class="dim">下面那张 X1 表里用到的 <b>c_proj</b> 就是上面这张 8×8 表——它不在任何一步「算」出来，是页面启动时用固定随机种子初始化好、之后全程不变的参数（真实模型里它是训练出来的）。想核对面上的数就查这张表：第 i 行对应 y 的第 i 个分量，第 j 列对应输出的第 j 维。</p>
     ${block("<a href=\"#s1n\">X1</a> = X0 + y · c_proj",mtable(H.X1,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="R7" data-i="'+i+'" data-j="'+j+'"':""}),probeResid(H,L,0))}
   `));
 
   out.push(stepCard("s8",`
     <p>残差相加后数值尺度又变了，再归一化一次，喂给前馈网络。</p>
-    ${block("<a href=\"#s1o\">ln_2</a> = (X1 − mean) / √(var + 1e-5) × γ + β",mtable(H.X1n2,{rowLabels:rowLab,colLabels:dimLab,
+    ${block("<a href=\"#s1o\">ln_2</a> = (X1 − mean) / √(var + 1e-5) × γ + β (γ=1、β=0)",mtable(H.ln_2,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="ln_2" data-i="'+i+'" data-j="'+j+'"':""}),probeln_2(H,L,0))}
   `));
 
   out.push(stepCard("s9",`
-    <p>逐位置做同一个变换：升维 → ReLU（负值归零，引入非线性）→ 降维，最后再加残差。业界一般认为<b>事实知识主要存在这两层权重里</b>。这里中间维度取 8，真实模型约为 4×D。</p>
+    <p>逐个位置做同一个变换：升维 → ReLU（负值归零，引入非线性）→ 降维，最后再加上残差。<b><a href="#s1t">前馈网络</a></b>的这两层权重里，<b>业界一般认为事实知识主要存在其中</b>。这里中间维度取 8，真实模型约为 4×D。</p>
     <div class="grid2">
       ${block("W1（8×8）",mtable(W.W1,{colLabels:dimLab,
         cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="W1" data-i="7" data-j="0"':""}),probeWeight("W1",7,0))}
@@ -2015,28 +2006,34 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="F1" data-i="'+i+'" data-j="'+j+'"':""}),probeFF1(H,L,0))}
     ${block("<a href=\"#s1p\">X2</a> = X1 + h1 · W2",mtable(H.X2,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="F2" data-i="'+i+'" data-j="'+j+'"':""}),probeFF2(H,L,0))}
+    <div class="note"><b>X2 不是终点：是一整条 block 到此结束，接下来看模型有几层。</b>本页微缩模型只有 <b>1 层</b>，所以 X2 直接进第 10 步的 ln_f。nanoGPT 是 <b>12 层</b>，同样的 block 要重复 12 次——<b>第二层拿到的「输入」就是这张 X2</b>，它被当成新的 X0，再把第 2～9 步原样走一遍；走完 12 次才轮到 ln_f 和输出矩阵。<br>
+    <br>
+    三个容易混的点：<b><br>① 每层各有自己的一套参数</b>——ln_1、Wq/Wk/Wv、c_proj、ln_2、W1、W2 都是 12 份，互不共享；全模型共享的只有 <code>wte</code>、<code>wpe</code>，以及（weight tying 时）<code>lm_head</code>。<b><br>② 本页 X0 / X1 / X2 是「一条 block 内部」的编号，不是层号</b>，换一层就从 X0 重新数起。<b><br>③ 正因为每层的输入输出形状完全一样（${ids.length}×${D}）</b>，才能这样首尾相接地堆任意多层——这也是参数表里要乘 12 的来历。</div>
   `));
 
   out.push(stepCard("s10",`
-    <p>前馈残差又把尺度顶上去了，所以在交给输出矩阵之前，还要再归一化一次。这是第三次，也是最后一次；公式和 ln_1、ln_2 一字不差，只是输入换成了 X2。</p>
-    ${block("ln_f = (X2 − mean) / √(var + 1e-5) × γ + β",mtable(H.X2n,{rowLabels:rowLab,colLabels:dimLab,
+    <p>前馈网络又把尺度顶上去了，所以在交给输出矩阵之前，还要再归一化一次。</p>
+    ${block("ln_f = (X2 − mean) / √(var + 1e-5) × γ + β (γ=1、β=0)",mtable(H.ln_f,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="ln_f" data-i="'+i+'" data-j="'+j+'"':""}),probeln_f(H,L,0))}
   `));
 
   out.push(stepCard("s11",`
-    <p>获取 ln_f 输出的最后一行，为什么只取最后一行：因为只有最后一个位置看全了整句（因果掩码保证它前面所有字都可见）。</p>
+    <p>获取 ln_f 输出的最后一行，为什么只取最后一行呢，因为只有最后一个位置看全了整句（因果掩码保证它前面所有字都可见）。</p>
     ${block("h = ln_f 输出的最后一行（8 维隐藏向量）","<table class=\"m\"><tr><th></th>"+Array.from({length:D},(_,j)=>`<th>${j}</th>`).join("")+"</tr><tr><th class=\"rh\">h</th>"+H.last.map(v=>`<td>${n4(v)}</td>`).join("")+"</tr></table>")}
     <p>拿 h 乘输出矩阵 Wout，得到 ${CHARS.length} 个字的原始分数（logits）。<b>logits 还不是概率，可以是任意实数。</b></p>
+    ${block(`Wout · ${D}×${CHARS.length}（每个字占一列：第 j 列就是给第 j 个字打分的 ${D} 个权重）`,
+      mtable(W.Wout,{rowLabels:dimLab,colLabels:CHARS,
+        cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="Wout" data-i="7" data-j="0"':""}),probeWeight("Wout",7,0))}
     ${block("<a href=\"#s1q\">logits</a> = h · Wout",
       `<table class="m"><tr><th class="rh">字</th>${CHARS.map(c=>`<th>${c}</th>`).join("")}</tr>
         <tr><th class="rh">logit</th>${H.logits.map((v,i)=>`<td class="click" data-kind="O" data-i="0" data-j="${i}">${n4(v)}</td>`).join("")}</tr>
       </table>`,probeLogits(H,0))}
-    <div class="note">注意 Wout 的形状是 ${D}×${CHARS.length}：把 ${D} 维隐藏向量映射回 ${CHARS.length} 个字的分数。真实模型这一层是 4096×50304 量级，看着很大；但 nanoGPT 把 <code>lm_head.weight</code> 和 <code>wte</code> 共用同一份权重（weight tying），<b>所以它其实不额外占参数</b>——本页为了让 Wout 能单独成表，才让它独立出来。</div>
+    <div class="note">注意 Wout 的形状是 ${D}×${CHARS.length}：把 ${D} 维隐藏向量映射回 ${CHARS.length} 个字的分数。nanoGPT模型这一层是 768×50304 量级，看着很大；但 nanoGPT 把 <code>lm_head.weight</code> 和 <code>wte</code> 共用同一份权重（weight tying），<b>所以它其实不额外占参数</b>——本页为了让 Wout 能单独成表，才让它独立出来。（Wout 就是 lm_head.weight）<br></div>
   `));
 
   out.push(`<section class="step" id="s12">
     <div class="stephead"><span class="num">第 12 步</span><h2>输出·概率分布</h2></div>
-    <p>模型给出的<b>从来不是一个字，而是一张概率分布</b>。怎么从分布里挑，由两个旋钮决定：温度 T 和 top-k。温度 T→0 时分布几乎只剩第一名，输出确定但会重复；温度 T 大时靠后的字概率上升，更发散也更容易出错。这就是「严肃任务调低温度、创作调高温度」的机制来源。</p>
+    <p>模型给出了一张概率分布，要怎么从分布里挑一个字，由两个旋钮决定：温度 T 和 top-k。温度 T→0 时分布几乎只剩第一名，输出确定但会重复；温度 T 大时靠后的字概率上升，更发散也更容易出错。这就是「严肃任务调低温度、创作任务调高温度」的机制来源。</p>
     <div class="ctrl">
       <div class="field"><span>温度 T</span><input id="temp" type="range" min="0.1" max="2" step="0.05" value="${ui.temp}"><output id="tempv">${ui.temp.toFixed(2)}</output></div>
       <div class="field"><span>top-k</span><input id="topk" type="range" min="1" max="${CHARS.length}" step="1" value="${ui.k}"><output id="topkv">${ui.k}</output></div>
@@ -2051,7 +2048,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
   </section>`);
   out.push(`<section class="step" id="smap">
     <div class="stephead"><span class="num">✓</span><h2>对照大模型</h2></div>
-    <p>本页不是另起的一套模型，而是 <b>nanoGPT 的微缩版</b>：前向传播的每一步，都照搬 nanoGPT（GPT-2 的开源复现，<code>model.py</code>），只是把规模缩到能一格格手算。</p>
+    <p>本页不是另起的一套模型，而是 <b>nanoGPT 的微缩版</b>：前向传播的每一步，都参照 nanoGPT（GPT-2 的开源复现，<code>model.py</code>），只是把规模缩到能一格格手算。</p>
     <div class="h">第 0–12 步 ↔ nanoGPT 代码逐行对照</div>
     <table class="map">
       <tr><th style="width:44px">步</th><th style="width:300px">本页公式</th><th>nanoGPT model.py</th><th style="width:84px">判定</th></tr>
@@ -2083,7 +2080,7 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
       <tr><td class="nw">偏置</td><td>无</td><td><code>bias=False</code></td></tr>
       <tr><td class="nw">激活</td><td><code>relu</code></td><td><code>gelu</code></td></tr>
       <tr><td class="nw">输出层</td><td><code>Wout</code>（${D}×${CHARS.length}，独立一张表）</td><td><code>lm_head</code>（768×50304，与 <code>wte</code> 共享权重）</td></tr>
-      <tr><td class="nw">参数量</td><td><b>${toyParams}</b>（词表 ${D*CHARS.length} + 位置 ${4*D} + Q/K/V ${3*D*D} + c_proj ${D*D} + W1 ${D*DFF} + W2 ${DFF*D} + Wout ${D*CHARS.length} + γβ ${2*D}）</td><td><b>124,392,960</b>（≈ 1.24 亿）= <code>wte</code> 3863 万 + <code>wpe</code> 79 万 + 12 层各 708 万 + <code>ln_f</code> 1536；<code>lm_head</code> 与 <code>wte</code> 共享，不重复计</td></tr>
+      <tr><td class="nw">参数量</td><td><b>${toyParams}</b>（词表 ${D*CHARS.length} + 位置 ${4*D} + Q/K/V ${3*D*D} + c_proj ${D*D} + W1 ${D*DFF} + W2 ${DFF*D} + Wout ${D*CHARS.length} + γβ ${2*D}）</td><td><b>124,373,760</b>（≈ 1.24 亿，按 <code>bias=False</code> 算）= <code>wte</code> 3863 万 + <code>wpe</code> 79 万 + 12 层各 707.9 万 + <code>ln_f</code> 768（只有 γ、没有 β）；<code>lm_head</code> 与 <code>wte</code> 共享，不重复计。官方 GPT-2 权重<b>带 bias</b>，同一套结构是 124,439,808</td></tr>
       <tr><td class="nw">初始化</td><td><code>N(0, 0.5²)</code>，固定种子 20241215</td><td><code>N(0, 0.02²)</code>，<code>c_proj</code> 再乘 <code>1/√(2·n_layer)</code></td></tr>
       <tr><td class="nw">训练</td><td>无（随机初始化后不训练）</td><td>OpenWebText 上预训练；也支持 <code>--init_from=gpt2</code></td></tr>
     </table>
@@ -2110,86 +2107,89 @@ X2 ──ln_f──▶ X2n ──取最后一行──▶ h ──×Wout──�
   const h1r=H.h1[L3], w2Col=W.W2.map(r=>r[0]);
   const lgMax=Math.max(...H.logits), lgExps=H.logits.map(v=>Math.exp(v-lgMax));
   const lgDen=lgExps.reduce((a,b)=>a+b,0);
+  // 第 11、12 题算「模型真正会选的那个字」：分数最高的那个（不是写死第 0 个）
+  const topIdx=H.logits.indexOf(lgMax), topCh=CHARS[topIdx], topP=lgExps[topIdx]/lgDen;
 
   HCHECKS=[
     {k:"0",t:"提示词转成编号",f:"词编号 + 位置编号（两个都要填）",
-     sub:`最后一个位置那个字，两个编号分别是几；它们来源不同，别混`,
-     q:`词编号 = 这个字在 ${CHARS.length} 个字的词表里的下标（查表得来）　位置编号 = 它排在第几个（从 0 起数，不查表）`,
+     sub:`提示词，最后一个位置上的字`,
+     q:`词编号 = 这个字在 ${CHARS.length} 个字的词表里的下标<br>位置编号 = 它排在第几个`,
      h:`词表：${CHARS.map((c,i)=>c+" = "+i).join("　")}\n\n当前 ${ids.length} 个位置：\n${ids.map((id,p)=>`  位置 ${p} = 「${CHARS[id]}」`).join("\n")}\n\n最后一个位置是「${lastWord}」\n词编号：查上面的词表 → ?\n位置编号：${ids.length} 个位置从 0 数起，最后一个排第几 → ?\n（两个都别用同一个来源猜：词编号随字变，位置编号随排位变）`,
      parts:[{p:"a",f:"词编号",v:ids[L3],tol:1e-4},
             {p:"b",f:"位置编号",v:L3,tol:1e-4}]},
 
-    {k:"1",t:"X0：词向量 + 位置向量",f:`X0[${L3}][0]`,v:H.X0[L3][0],tol:8e-4,
+    {k:"1",t:"X0：词与位置融合",f:`X0[${L3}][0]`,v:H.X0[L3][0],tol:8e-4,
      sub:`最后一个位置这一行、第 0 维；把上一题的编号当输入`,
      q:`X0[${L3}][0] = 词向量表的第 [编号] 行第 0 维 + 位置向量表的第 ${L3} 行第 0 维`,
      h:`上一题的答案：编号 = ${ids[L3]}\n\n查词向量表 TOK[${ids[L3]}]：\n  ${W.tok[ids[L3]].map(v=>s4(v)).join("  ")}\n\n查位置向量表 POS[${L3}]：\n  ${W.pos[L3].map(v=>s4(v)).join("  ")}\n\nX0[${L3}][0] = (${s4(W.tok[ids[L3]][0])}) + (${s4(W.pos[L3][0])}) = ?`},
 
-    {k:"2",t:"ln_1：第一次 LayerNorm",f:`ln_1[${L3}][0]`,v:H.X1n[L3][0],tol:8e-4,
+    {k:"2",t:"ln_1：LayerNorm1",f:`ln_1[${L3}][0]`,v:H.ln_1[L3][0],tol:8e-4,
      sub:`把上一题那一行整体归一化，取第 0 维`,
-     q:"mean = Σx/8　var = Σ(x−mean)²/8　std = √(var+0.00001)　out₀ = (x₀−mean)/std",
+     q:"mean = Σx/8<br>var = Σ(x−mean)²/8<br>std = √(var+0.00001)<br>out₀ = (x₀−mean)/std",
      h:lnHint(H.X0[L3],H.ln1[L3],`X0[${L3}]（上一题给出的整行）`)},
 
-    {k:"3",t:"Q / K / V 三个投影",f:"Q、K、V 各算一格",
+    {k:"3",t:"Q·K·V：给出三种视角",f:"Q、K、V 各算一格",
      sub:`同一行 ln_1[${L3}]，分别乘 Wq、Wk、Wv 的第 0 列——三张表、三列，公式一模一样`,
-     q:"Q[i][j] = Σₖ ln_1[i][k] × Wq[k][j]　K、V 同理，只把 Wq 换成 Wk、Wv（各 8 项相乘再相加）",
-     h:`ln_1[${L3}] = ${H.X1n[L3].map(v=>s4(v)).join("  ")}\n\nWq 第 0 列 = ${qCol.map(v=>s4(v)).join("  ")}\nWk 第 0 列 = ${kCol.map(v=>s4(v)).join("  ")}\nWv 第 0 列 = ${vCol.map(v=>s4(v)).join("  ")}\n\nQ：${terms(H.X1n[L3],qCol)}\n  = ${n4(dotShown(H.X1n[L3],qCol))}\n\nK：${terms(H.X1n[L3],kCol)}\n  = ${n4(dotShown(H.X1n[L3],kCol))}\n\nV：${terms(H.X1n[L3],vCol)}\n  = ${n4(dotShown(H.X1n[L3],vCol))}\n\n（三个都是「找什么 / 有什么 / 交出去什么」的同一套算法，只是换了一张权重表）`,
+     q:"Q[i][j] = Σₖ ln_1[i][k] × Wq[k][j]　K、V 同理",
+     h:`ln_1[${L3}] = ${H.ln_1[L3].map(v=>s4(v)).join("  ")}\n\nWq 第 0 列 = ${qCol.map(v=>s4(v)).join("  ")}\nWk 第 0 列 = ${kCol.map(v=>s4(v)).join("  ")}\nWv 第 0 列 = ${vCol.map(v=>s4(v)).join("  ")}\n\nQ：${terms(H.ln_1[L3],qCol)}\n  = ${n4(dotShown(H.ln_1[L3],qCol))}\n\nK：${terms(H.ln_1[L3],kCol)}\n  = ${n4(dotShown(H.ln_1[L3],kCol))}\n\nV：${terms(H.ln_1[L3],vCol)}\n  = ${n4(dotShown(H.ln_1[L3],vCol))}\n\n（三个都是「找什么 / 有什么 / 交出去什么」的同一套算法，只是换了一张权重表）`,
      parts:[{p:"a",f:`Q[${L3}][0]`,v:H.Q[L3][0],tol:8e-4},
             {p:"b",f:`K[${L3}][0]`,v:H.K[L3][0],tol:8e-4},
             {p:"c",f:`V[${L3}][0]`,v:H.V[L3][0],tol:8e-4}]},
 
-    {k:"4",t:"注意力分数",f:`att[${L3}][${kIdx}]`,v:H.raw[L3][kIdx],tol:8e-4,
+    {k:"4",t:"att：注意力分数",f:`att[${L3}][${kIdx}]`,v:H.raw[L3][kIdx],tol:8e-4,
      sub:`最后一个位置看${kIdx===L3?"自己（就是它这一格）":`位置 ${kIdx}`}，点积再除以 √${D}（√${D} ≈ ${H.scale.toFixed(4)}）`,
-     q:`att = (Q[${L3}] · K[${kIdx}]) / √${D}：两个 ${D} 维向量逐项相乘，相加，再除以 ${H.scale.toFixed(4)}`,
+     q:`att = (Q[${L3}] · K[${kIdx}]) / √${D}`,
      h:`Q[${L3}] = ${H.Q[L3].map(v=>s4(v)).join("  ")}\n\nK[${kIdx}] = ${kRow.map(v=>s4(v)).join("  ")}\n\n${terms(H.Q[L3],kRow)}\n= ${n4(dotShown(H.Q[L3],kRow))}（这是点积）\n\n再除以 √${D} = ${H.scale.toFixed(4)}\n= ?`},
 
-    {k:"5",t:"注意力权重",f:`att[${L3}][${kIdx}]`,v:H.A[L3][kIdx],tol:8e-4,
+    {k:"5",t:"att：注意力权重",f:`att[${L3}][${kIdx}]`,v:H.A[L3][kIdx],tol:8e-4,
      sub:`和第 4 题同一格：位置 ${L3} 分给位置 ${kIdx} 的比例（第 5 步把 att 原地 softmax 成权重）`,
-     q:`att = exp(att−max) / Σexp(att−max)，结果是 0~1 之间的小数，这一行 ${ids.length} 个数相加等于 1`,
+     q:`att = exp(att−max) / Σexp(att−max)`,
      h:`位置 ${L3} 这一行的 ${ids.length} 个 att（第 4 步的分数）：\n  ${H.masked[L3].map(v=>n4(v)).join("  ")}\n\n行最大值 max = ${n4(attMax)}（减去它是为了数值稳定，不影响结果）\n\n分子 exp(att−max)：\n${H.masked[L3].map((v,j)=>`  j=${j}: exp(${n4(v)} − ${n4(attMax)}) = ${pExps[j].toFixed(4)}`).join("\n")}\n\n分母 = 分子之和 = ${pDen.toFixed(4)}\n\natt[${L3}][${kIdx}] = 分子[${kIdx}] / 分母 = ${pExps[kIdx].toFixed(4)} / ${pDen.toFixed(4)} = ?`},
 
-    {k:"6",t:"加权汇总 V",f:`y[${L3}][0]`,v:H.y[L3][0],tol:3e-3,
+    {k:"6",t:"y：汇总V",f:`y[${L3}][0]`,v:H.y[L3][0],tol:3e-3,
      sub:`上一题那 ${ids.length} 个权重 × ${ids.length} 个 V 的第 0 维，相加`,
-     q:`y[i][j] = Σₜ att[i][t] × V[t][j]　（${ids.length} 项，权重合计为 1）`,
+     q:`y[i][j] = Σₜ att[i][t] × V[t][j]`,
      h:`att[${L3}] = ${H.A[L3].map(v=>v.toFixed(4)).join("  ")}\n\nV 第 0 列 = ${vCol.map(v=>s4(v)).join("  ")}\n\n${terms(H.A[L3],vCol)}\n\n= ?\n（注意：连乘 ${ids.length} 项，4 位小数会有约 0.001 的累积误差，差一点是正常的）`},
 
-    {k:"7",t:"输出投影 + 残差连接",f:`X1[${L3}][0]`,v:H.X1[L3][0],tol:1e-3,
+    {k:"7",t:"X1：残差连接",f:`X1[${L3}][0]`,v:H.X1[L3][0],tol:1e-3,
      sub:"上一题的整行 × c_proj 的第 0 列，再加 X0 那一格",
-     q:"proj[i][j] = Σₖ y[i][k] × c_proj[k][j]　然后　X1 = X0 + proj（残差：把第 1 步的 X0 原样加回来）",
+     q:"proj[i][j] = Σₖ y[i][k] × c_proj[k][j]<br>X1 = X0 + proj（残差：把第 1 步的 X0 原样加回来）",
      h:`y[${L3}] = ${H.y[L3].map(v=>s4(v)).join("  ")}\n\nc_proj 第 0 列 = ${woCol.map(v=>s4(v)).join("  ")}\n\n${terms(H.y[L3],woCol)}\n= ${n4(dotShown(H.y[L3],woCol))}（这是 proj[${L3}][0]）\n\n再加第 1 题的 X0[${L3}][0] = ${s4(H.X0[L3][0])}\n\nX1[${L3}][0] = ?`},
 
-    {k:"8",t:"ln_2：第二次 LayerNorm",f:`X1n2[${L3}][0]`,v:H.X1n2[L3][0],tol:8e-4,
+    {k:"8",t:"ln_2：LayerNorm2",f:`ln_2[${L3}][0]`,v:H.ln_2[L3][0],tol:8e-4,
      sub:"公式和第 2 题完全一样，输入换成上一题的 X1 那一行",
-     q:"mean = Σx/8　var = Σ(x−mean)²/8　std = √(var+0.00001)　out₀ = (x₀−mean)/std",
+     q:"mean = Σx/8<br>var = Σ(x−mean)²/8<br>std = √(var+0.00001)<br>out₀ = (x₀−mean)/std",
      h:lnHint(H.X1[L3],ln2r,`X1[${L3}]（上一题那一行）`)},
 
-    {k:"9",t:"前馈网络 + 残差",f:`X2[${L3}][0]`,v:H.X2[L3][0],tol:1e-3,
+    {k:"9",t:"X2：送进前馈网络",f:`X2[${L3}][0]`,v:H.X2[L3][0],tol:1e-3,
      sub:"ln_2 那一行先过 W1 再 ReLU，过 W2，最后加回 X1",
-     q:"h1 = ReLU(ln_2 · W1)　h2 = h1 · W2　X2 = X1 + h2（下面提示里给的就是 ReLU 之后的 h1）",
+     q:"h1 = ReLU(ln_2 · W1)<br>h2 = h1 · W2<br>X2 = X1 + h2",
      h:`ReLU 之后的 h1[${L3}] = ${h1r.map(v=>s4(v)).join("  ")}\n（负数已被 ReLU 变成 0，乘多少都是 0）\n\nW2 第 0 列 = ${w2Col.map(v=>s4(v)).join("  ")}\n\n${terms(h1r,w2Col)}\n= ${n4(dotShown(h1r,w2Col))}（这是 h2[${L3}][0]）\n\n再加第 7 题的 X1[${L3}][0] = ${s4(H.X1[L3][0])}\n\nX2[${L3}][0] = ?`},
 
-    {k:"10",t:"ln_f：第三次 LayerNorm",f:`X2n[${L3}][0]`,v:H.X2n[L3][0],tol:8e-4,
-     sub:"第三次，公式还是那个；出来的这一行里只有一个数继续往下走",
-     q:"mean = Σx/8　var = Σ(x−mean)²/8　std = √(var+0.00001)　out₀ = (x₀−mean)/std",
+    {k:"10",t:"ln_f：LayerNormF",f:`ln_f[${L3}][0]`,v:H.ln_f[L3][0],tol:8e-4,
+     sub:"公式还是那个；出来的这一行里只有一个数继续往下走",
+     q:"mean = Σx/8<br>var = Σ(x−mean)²/8<br>std = √(var+0.00001)<br>out₀ = (x₀−mean)/std",
      h:lnHint(H.X2[L3],ln3r,`X2[${L3}]（上一题那一行）`)},
 
-    {k:"11",t:"输出 logits",f:"logits[0]（「学」的分数）",v:H.logits[0],tol:8e-4,
-     sub:"最后一行（就是 h）· Wout 第 0 列",
-     q:"logit = Σₖ h[k] × Wout[k][0]　（8 项相乘再相加）",
-     h:`h = X2n[${L3}]（上一题那一行）= ${H.last.map(v=>s4(v)).join("  ")}\n\nWout 第 0 列 = ${W.Wout.map(r=>s4(r[0])).join("  ")}\n\n${terms(H.last,W.Wout.map(r=>r[0]))}\n= ${n4(dotShown(H.last,W.Wout.map(r=>r[0])))}\n\n= ?`},
+    {k:"11",t:"logits：词表出分",f:`logits[${topIdx}]（「${topCh}」的分数——模型最看好的字）`,v:H.logits[topIdx],tol:8e-4,
+     sub:`最后一行（就是 h）· Wout 第 ${topIdx} 列（这一列专门给「${topCh}」打分）`,
+     q:`logit = Σₖ h[k] × Wout[k][${topIdx}]`,
+     h:`h = ln_f[${L3}]（上一题那一行）= ${H.last.map(v=>s4(v)).join("  ")}\n\nWout 第 ${topIdx} 列 = ${W.Wout.map(r=>s4(r[topIdx])).join("  ")}\n\n${terms(H.last,W.Wout.map(r=>r[topIdx]))}\n= ${n4(dotShown(H.last,W.Wout.map(r=>r[topIdx])))}\n\n= ?`},
 
-    {k:"12",t:"softmax：分数变概率",f:"probs[0]（「学」的概率）",v:softmaxRow(H.logits)[0],tol:8e-4,
+    {k:"12",t:"输出：概率分布",f:`probs[${topIdx}]（「${topCh}」的概率——就是模型的回答）`,v:softmaxRow(H.logits)[topIdx],tol:8e-4,
      sub:`${CHARS.length} 个 logit 一起 softmax；固定 T = 1、top-k = ${CHARS.length}（不跟第 12 步的滑块）`,
-     q:`probs[i] = exp(z_i) / Σⱼ exp(z_j)　（T = 1 时温度不改变任何东西；${CHARS.length} 项全保留）`,     h:`${CHARS.length} 个 logit（上一题算出的是第 0 个）：\n  ${CHARS.map((c,i)=>`${c}: ${s4(H.logits[i])}`).join("  ")}\n\n最大值 max = ${n4(lgMax)}（先都减掉它，数值更稳）\n\n分子 exp(z−max)：\n${CHARS.map((c,i)=>`  ${c}: ${lgExps[i].toFixed(4)}`).join("\n")}\n\n分母 = 分子之和 = ${lgDen.toFixed(4)}\n\nprobs[0] = ${lgExps[0].toFixed(4)} / ${lgDen.toFixed(4)} = ?\n（${CHARS.length} 个概率相加 = 1，可以拿这个自查）`}
+     q:`probs[i] = exp(z_i) / Σⱼ exp(z_j)　（T = 1 时温度不改变任何东西；${CHARS.length} 项全保留）`,     h:`${CHARS.length} 个 logit（上一题算出的是第 ${topIdx} 个，也就是最大的那个 ${n4(lgMax)}）：\n  ${CHARS.map((c,i)=>`${c}: ${s4(H.logits[i])}`).join("  ")}\n\n最大值 max = ${n4(lgMax)}（先都减掉它，数值更稳）\n\n分子 exp(z−max)：\n${CHARS.map((c,i)=>`  ${c}: ${lgExps[i].toFixed(4)}`).join("\n")}\n\n分母 = 分子之和 = ${lgDen.toFixed(4)}\n\nprobs[${topIdx}] = ${lgExps[topIdx].toFixed(4)} / ${lgDen.toFixed(4)} = ?\n（${CHARS.length} 个概率相加 = 1，可以拿这个自查）`}
   ];
 
   const handWrap=`<div class="qa-divider" id="hctop" style="border-top-width:2px">
     <span class="qa-badge" style="color:#2f6b4f;background:#f4f7f3;border-color:#bcd6c2">动手练习</span>
     <h2>手算对照</h2>
-    <p>拿纸笔算，把结果填进来，页面会告诉你对不对。每一步都标了「用哪几个数」，展开提示可以看到中间量。填 4 位小数就够。</p>
+    <p>拿纸笔或计算器算，把结果填进来，页面会告诉你对不对。每一步都标了「用哪几个数」，展开提示可以看到中间量。填 4 位小数就够。</p>
   </div><section class="step" id="hc">
     <div class="stephead"><span class="num">✓</span><h2>手算对照 · 一步一题</h2></div>
     <p>建议按 <b>第 0 步 → 第 12 步</b> 的顺序做，每一题都要用上一题的答案。填完按回车或点空白处即判定。</p>
     <p class="dim">这些题全部锚在最后一个位置（它才是真正给出预测的那一行），所以从头到尾是<b>一条不断的链</b>：第 0 题的两个编号 → 第 1 题的 X0 → … → 第 11 题的 logits → 第 12 题的概率。第 0 题要填两个数：词编号查表得来，位置编号是排第几、不查表。改了顶部提示词，这些题会跟着变——你可以做完一遍再换一句话重做。</p>
+    <p class="dim">注意最后两题换了个方向：<b>前 10 题的下标都是「位置」</b>（一直在算最后一行）；<b>第 11、12 题的下标变成「词表里的第几个字」</b>——挑的是 ${CHARS.length} 个 logit 里最大的那个，也就是模型真正会回答的字（换提示词它可能不是「学」）。这样算出来的概率才有意义：它就是模型的输出，不是随便挑一个陪跑的字。</p>
     ${HCHECKS.map(c=>{
       const ps=hcParts(c), one=ps.length===1;
       return `<div class="hc" data-hc="${c.k}">
