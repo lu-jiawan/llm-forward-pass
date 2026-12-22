@@ -35,6 +35,12 @@ code{font:13px var(--mono);background:none;border:1px solid var(--line2);border-
 .side a:hover{color:var(--ink)}
 .side a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
 .side a i{font:11.5px var(--mono);font-style:normal;color:#8a8074;margin-right:6px;display:inline-block;min-width:46px}
+/* 回到顶部：手机端右下角的浮动按钮，半透明，可拖动 */
+.totop{position:fixed;left:0;top:0;z-index:50;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:rgba(255,255,255,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:var(--accent);font:600 16px/1 var(--mono);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(60,50,40,.15);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;transition:background .2s,box-shadow .2s}
+.totop:active{background:rgba(255,255,255,.92)}
+.totop.drag{box-shadow:0 6px 18px rgba(60,50,40,.25);transition:none;background:rgba(255,255,255,.92)}
+@media (max-width:880px){.totop{display:flex}}
+@media (prefers-reduced-motion:reduce){.totop{transition:none}}
 .step{margin:0 0 32px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px 28px;box-shadow:0 1px 2px rgba(60,50,40,.03);scroll-margin-top:20px}
 .stephead{display:flex;align-items:baseline;gap:13px;margin-bottom:8px;padding-bottom:14px;border-bottom:1px solid var(--line2)}
 .num{font:600 14px var(--mono);color:#fff;background:var(--accent);border-radius:6px;padding:3px 10px;letter-spacing:.04em}
@@ -198,7 +204,7 @@ table.cur th,table.cur td{padding:.42em .65em}
      导致整页横向溢出。minmax(0,1fr) 允许列收缩到比内容更窄。 */
   .layout{grid-template-columns:minmax(0,1fr);gap:22px}
   main{min-width:0}
-  .side{position:static;order:2}
+  .side{position:static;order:0;padding-bottom:6px;border-bottom:1px solid var(--line2)}
   .side ol{display:flex;flex-wrap:wrap;gap:4px;border-left:none}
   .side a{border-left:none;border-bottom:2px solid transparent;padding:5px 9px;margin:0}
   .side a.on{border-left:none;border-bottom-color:var(--accent)}
@@ -230,7 +236,7 @@ table.cur th,table.cur td{padding:.42em .65em}
   <div class="wrap">
     <p class="eyebrow">微缩模型· 前向传播</p>
     <h1>大模型如何回答</h1>
-    <p class="lede">下面这条链路，就是大模型作出回答前的每一步。<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构放大到几千维、几十层。</p>
+    <p class="lede">下面这条链路，就是大模型作出回答前的每一步。<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构的规模放大。</p>
     <p class="byline">作者 <b>lu-jiawan, AI</b></p>
   </div>
 </header>
@@ -239,6 +245,8 @@ table.cur th,table.cur td{padding:.42em .65em}
   <nav class="side"><ol id="nav"></ol></nav>
   <main id="main"></main>
 </div>
+
+<button class="totop" id="totop" type="button" aria-label="回到顶部" title="回到顶部">↑</button>
 
 <footer class="foot">
   <div class="wrap">
@@ -822,7 +830,7 @@ function render(){
       </table>`)}
     <p class="dim">编号只是门牌号：<code>学=0</code> 不代表它比 <code>不=5</code> 小或重要。换一种排序，编号全变，模型行为不变——真正携带语义的是下一步查出来的那行向量。</p>
     <p><b>提示词</b>里其实有<b>两个编号</b>，来源完全不同，别混在一起。<b>词编号</b>是查词表得来的；<b>位置编号</b>不查表，就是这个词在提示词里的顺序——从 0 开始数，同一个字放在不同位置，词编号相同、位置编号不同。<b>本页最多能放 ${MAXLEN} 个字，所以微缩模型的<a href="#s1f">上下文长度</a>是 ${MAXLEN}</b></p>
-    <p style="margin-top:1.85em">故，「${ids.map(i=>CHARS[i]).join("")}」的词编号和位置编号为 [${ids.join(", ")}]，[${ids.map((_,p)=>p).join(", ")}]。</p>
+    <p style="margin-top:1.85em">故，提示词「${ids.map(i=>CHARS[i]).join("")}」的词编号和位置编号为 [${ids.join(", ")}]，[${ids.map((_,p)=>p).join(", ")}]。</p>
     <div class="note">词表大小就是最后一步 softmax 的维度，这里是 ${CHARS.length} 个字，所以第 12 步只会吐出 ${CHARS.length} 个概率；GPT-2 的词表是 50257 个 token，所以它每次在 50257 个 token 里挑一个。</div>
   </section>`);
 
@@ -2577,6 +2585,50 @@ function setActive(){
   (cur||links[0]).classList.add("on");
 }
 window.addEventListener("scroll",setActive,{passive:true});
+
+// 回到顶部：手机端右下角的浮动按钮。可拖动，松手后停留在拖到的位置（记住到 localStorage）。
+// 没拖动 → 点击回到顶部；拖过 → 只挪位置，不触发跳转。
+const totop=document.getElementById("totop");
+const TOTOP_KEY="llmfp.totop";
+let tpPos=null;
+try{const s=localStorage.getItem(TOTOP_KEY);if(s){const p=JSON.parse(s);if(typeof p.x==="number"&&typeof p.y==="number")tpPos=p;}}catch(e){}
+
+function tpClamp(){
+  const m=8, w=totop.offsetWidth||44, h=totop.offsetHeight||44;
+  const maxX=Math.max(m, innerWidth-w-m), maxY=Math.max(m, innerHeight-h-m);
+  // 没存过位置就贴右下角
+  if(!tpPos)tpPos={x:innerWidth-w-14, y:innerHeight-h-18};
+  tpPos.x=Math.min(Math.max(m,tpPos.x),maxX);
+  tpPos.y=Math.min(Math.max(m,tpPos.y),maxY);
+  totop.style.transform=`translate(${Math.round(tpPos.x)}px,${Math.round(tpPos.y)}px)`;
+}
+tpClamp();
+
+let tpDrag=null;
+totop.addEventListener("pointerdown",e=>{
+  tpDrag={id:e.pointerId, sx:e.clientX, sy:e.clientY, ox:tpPos.x, oy:tpPos.y, moved:false};
+  totop.setPointerCapture(e.pointerId);
+});
+totop.addEventListener("pointermove",e=>{
+  if(!tpDrag||e.pointerId!==tpDrag.id)return;
+  const dx=e.clientX-tpDrag.sx, dy=e.clientY-tpDrag.sy;
+  if(!tpDrag.moved&&Math.hypot(dx,dy)<6)return;   // 6px 以内算点击，不算拖
+  tpDrag.moved=true;
+  totop.classList.add("drag");
+  tpPos={x:tpDrag.ox+dx, y:tpDrag.oy+dy};
+  tpClamp();
+});
+function tpEnd(e){
+  if(!tpDrag||e.pointerId!==tpDrag.id)return;
+  const moved=tpDrag.moved;
+  tpDrag=null;
+  totop.classList.remove("drag");
+  if(moved){try{localStorage.setItem(TOTOP_KEY,JSON.stringify(tpPos));}catch(e){}}
+  else window.scrollTo({top:0,behavior:"smooth"});
+}
+totop.addEventListener("pointerup",tpEnd);
+totop.addEventListener("pointercancel",tpEnd);
+addEventListener("resize",()=>{if(tpPos)tpClamp();},{passive:true});
 
 render();
 </script>
