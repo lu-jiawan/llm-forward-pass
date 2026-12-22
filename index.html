@@ -204,8 +204,9 @@ table.cur th,table.cur td{padding:.42em .65em}
      导致整页横向溢出。minmax(0,1fr) 允许列收缩到比内容更窄。 */
   .layout{grid-template-columns:minmax(0,1fr);gap:22px}
   main{min-width:0}
-  .side{position:static;order:0;padding-bottom:6px;border-bottom:1px solid var(--line2)}
-  /* 手机上目录改成竖排，一条一行——横排会把短标签凑成「第 1 步 + 第 2 步」挤在一行 */
+  .side{position:static;order:0}
+  /* 手机上目录改成竖排，一条一行——横排会把短标签凑成「第 1 步 + 第 2 步」挤在一行。
+     分隔线只由每条链接的 border-bottom 提供，.side 自己不要再加一条，否则末尾会出现双线。 */
   .side ol{display:block;border-left:none}
   .side a{border-left:none;border-bottom:1px solid var(--line2);padding:7px 2px;margin:0}
   .side a.on{border-left:none;border-bottom-color:var(--accent)}
