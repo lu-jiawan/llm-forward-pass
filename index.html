@@ -213,6 +213,14 @@ table.cur th,table.cur td{padding:.42em .65em}
 /* 手机竖屏（正文列 < 600px）连最小字号也放不下，这两类宽表退回横向滚动 */
 @media (max-width:620px){
   table.m,table.heat,table.mini,table.cur,table.map{display:block;overflow-x:auto;max-width:100%}
+  /* 提示词那行：「输入提示词：」独占一行，四个下拉 + 加减按钮排成第二行。
+     用 grid 而不是 flex-wrap——4 个 select + 按钮在任何手机宽度下都排得下，
+     320px 也不会把加减按钮挤到第三行。 */
+  .picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:8px 6px;align-items:center}
+  .picks>label{grid-column:1/-1}
+  .picks select{padding:6px 2px;font-size:13px}
+  .lenbtns{margin-left:0}
+  .lenbtn{width:28px;height:28px;font-size:14px}
 }
 </style>
 </head>
