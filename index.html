@@ -205,8 +205,9 @@ table.cur th,table.cur td{padding:.42em .65em}
   .layout{grid-template-columns:minmax(0,1fr);gap:22px}
   main{min-width:0}
   .side{position:static;order:0;padding-bottom:6px;border-bottom:1px solid var(--line2)}
-  .side ol{display:flex;flex-wrap:wrap;gap:4px;border-left:none}
-  .side a{border-left:none;border-bottom:2px solid transparent;padding:5px 9px;margin:0}
+  /* 手机上目录改成竖排，一条一行——横排会把短标签凑成「第 1 步 + 第 2 步」挤在一行 */
+  .side ol{display:block;border-left:none}
+  .side a{border-left:none;border-bottom:1px solid var(--line2);padding:7px 2px;margin:0}
   .side a.on{border-left:none;border-bottom-color:var(--accent)}
   .top h1{font-size:30px}
   .step{padding:20px;min-width:0}
