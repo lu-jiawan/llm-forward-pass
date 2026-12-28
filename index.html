@@ -18,7 +18,7 @@ html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 var(--sans);letter-spacing:.003em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-feature-settings:"kern" 1}
 .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
 code{font:13px var(--mono);background:none;border:1px solid var(--line2);border-radius:5px;padding:1px 6px}
-.top{border-bottom:1px solid var(--line);background:none;padding:52px 0 36px}
+.top{border-bottom:1px solid var(--line);background:none;padding:24px 0 36px}
 .eyebrow{font:12.5px var(--mono);letter-spacing:.16em;color:var(--accent);margin:0 0 12px;text-transform:uppercase}
 .top h1{font:600 42px/1.2 var(--serif);margin:0 0 18px;letter-spacing:.01em}
 .lede{color:#3a352e;margin:0 0 22px;font-size:17px;line-height:1.85}
@@ -193,10 +193,8 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 .foot{border-top:1px solid var(--line);padding:22px 0 34px}
 .foot-in{font:12.5px var(--mono);color:var(--muted);letter-spacing:.02em;text-align:center;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap}
 .foot-logo{width:17px;height:17px;flex:none;display:block}
+.police-ico{width:15px;height:17px;flex:none;display:block;margin-right:-3px}
 .foot-in .sep{color:var(--line);margin:0 9px}
-.foot-icp{margin:10px 0 0;text-align:center;font:12px var(--mono);color:var(--muted);letter-spacing:.02em}
-.foot-icp a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
-.foot-icp a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
 .foot a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 /* 矩阵表和对比表的字号跟着所在的正文列宽度走（cqw = 容器宽度的 1%），
@@ -256,7 +254,7 @@ table.cur th,table.cur td{padding:.42em .65em}
   <div class="wrap">
     <p class="eyebrow">微缩模型· 前向传播</p>
     <h1>大模型如何回答</h1>
-    <p class="lede">下面这条链路，就是大模型作出回答前的每一步。<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构的规模放大。</p>
+    <p class="lede">下面这条链路，就是大模型给出回答的完整流程。<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构的规模放大。</p>
     <p class="byline">作者 <b>lu-jiawan, AI</b></p>
   </div>
 </header>
@@ -270,8 +268,7 @@ table.cur th,table.cur td{padding:.42em .65em}
 
 <footer class="foot">
   <div class="wrap">
-    <p class="foot-in"><svg class="foot-logo" viewBox="10 6 80 84" aria-hidden="true"><rect x="28" y="10" width="44" height="32" rx="8" fill="#1A2B3C"/><circle cx="42" cy="22" r="5" fill="#fff"/><circle cx="58" cy="22" r="5" fill="#fff"/><circle cx="42" cy="22" r="2.5" fill="#1A2B3C"/><circle cx="58" cy="22" r="2.5" fill="#1A2B3C"/><rect x="38" y="32" width="24" height="5" rx="2.5" fill="#fff" opacity=".5"/><path d="M28 26 L14 18 L14 34 L28 30 Z" fill="#1A2B3C"/><path d="M72 26 L86 18 L86 34 L72 30 Z" fill="#1A2B3C"/><rect x="34" y="50" width="32" height="36" rx="6" fill="#1A2B3C"/><rect x="40" y="62" width="20" height="6" rx="3" fill="#fff"/><rect x="44" y="73" width="12" height="5" rx="2.5" fill="#fff"/><rect x="44" y="44" width="12" height="5" rx="2.5" fill="#1A2B3C"/></svg>© 2026 lu-jiawan<span class="sep">·</span><a href="https://github.com/lu-jiawan/llm-forward-pass">源码</a><span class="sep">·</span><a href="https://github.com/lu-jiawan/llm-forward-pass/blob/main/LICENSE">MIT</a></p>
-    <p class="foot-icp"><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">渝ICP备2026034778号-1</a></p>
+    <p class="foot-in"><svg class="foot-logo" viewBox="10 6 80 84" aria-hidden="true"><rect x="28" y="10" width="44" height="32" rx="8" fill="#1A2B3C"/><circle cx="42" cy="22" r="5" fill="#fff"/><circle cx="58" cy="22" r="5" fill="#fff"/><circle cx="42" cy="22" r="2.5" fill="#1A2B3C"/><circle cx="58" cy="22" r="2.5" fill="#1A2B3C"/><rect x="38" y="32" width="24" height="5" rx="2.5" fill="#fff" opacity=".5"/><path d="M28 26 L14 18 L14 34 L28 30 Z" fill="#1A2B3C"/><path d="M72 26 L86 18 L86 34 L72 30 Z" fill="#1A2B3C"/><rect x="34" y="50" width="32" height="36" rx="6" fill="#1A2B3C"/><rect x="40" y="62" width="20" height="6" rx="3" fill="#fff"/><rect x="44" y="73" width="12" height="5" rx="2.5" fill="#fff"/><rect x="44" y="44" width="12" height="5" rx="2.5" fill="#1A2B3C"/></svg>© 2026 lu-jiawan<span class="sep">·</span><a href="https://github.com/lu-jiawan/llm-forward-pass">源码</a><span class="sep">·</span><a href="https://github.com/lu-jiawan/llm-forward-pass/blob/main/LICENSE">MIT</a><span class="sep">·</span><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">渝ICP备2026034778号-1</a><span class="sep">·</span><img class="police-ico" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAoCAYAAACWwljjAAAFQklEQVRYw+3Wa1BUdRjH8SOpMeg4WhZGpDIxiaaTeUFgWrxE4AVRQJGlRRAVIV1JkbgMgQLi5AVBQSVLSp0xlEAUKBEEFZCrCstll8UV2AV2YbmoGCrYv31+R95UL5pmmtamZ+bz6rz5nvOc/5zDcX9jGLs/iTxuyvIlWYkRFeTHA2HVRFtzfhthTG5KuH96/vUgNlC4mMgyw1NJit/aAXLKazYje9xtIMZ/OZz50gW+9hcNkvoLEemEPbnrSP47QYwxQ5Ifv54RqzcXwFFvSyjaOhfavN8F7Y5ZcC/HH9JOB4LNa9Zw5YA76OZV8vIGMdZtSp7cDrtOnOavYiQhTAiPwi1AMtIQaqyngsxpBtw2GAGDKfaQmpUAa6xc4Vfp4UtEdzAMycsT9JQ1Tyctl/2eEkuTlYysF/rCUNxMqDEzgTqzSXBnpgnIHCzgjvEEuD52DLBr3rA1MAaWmNtB582wdtIljZ9G9D+IPU6aTxIPBjHCcXvg3CEh9K2fDLWvjIH6D6fwTIyheuwEqLUyhzLOALq8pkN+bgRw3HY4FBsMzxojZxP9DequLjAlQwVrbpIjhyIY4UYGQ/buhdBqPxlk3Gion2IMDQIz3kJe/ZS34I7uHkmD7VSQVgYDNyIAwsNCgfXGXoOBPjP9DKrOCAogA2etGTmTHAMcFwFZye7wS5QlVHGjoEw4A2qPCUBZ6AzNcQ5Q/YYRdO+YB1U3dsDwypLio4FJ3ECryIzWz6Cm3NgTRHN8HiPF6eHAGSbAdh8feFZkB7krzaHE9h2o85sDsiAbkIsXQMN+e2CtGyF0kzdwXCgU5++D/ouLQFV4OEU/g2Q/iNuIPNaKkQflAWBqexxGjhLDVUcL6IwSQN3SGVChe6FJg9dckCx6D1QBliDZLIAxo7eA8eyv4KE0BJqTrHkZvnL9DJKn+Twmt0NsGGHZy2Dn3kQYfsQ53Hh4/r4RNGz8AIpdzKEuaAF0RC2E57MmQgE3ATjuM/CPiANW7AqSfQJQ5vk362eQKmd3JrmXsoSRocpNIMnbB9zbceDIWUPmuHFQNMkISqa9DpUvNK6YDpW2s8DfwBK48WFQnhMCgzUBoLy0BrRVe5P0NWjPLdKUsJiR1tR1wGp8IeZwMgx/SrgRvjxuAziNcwLvyathLOcJHLflhRDYGRYFrNET2rJ5yvPLoas0tOj/oL8UpC4JHyTSU+6MNCS4gvKoAB5WiKG+MAQSg0WwLXQ/ZJ3xhao0FxB5hYCbUwAEfhEF3Td8QP2dAOQnPwFlxgrolUVq9TPoaX+ZB2nLc2Gk6awj1MU78HZZwJMid2Byb550JQwVO0NfxlJgdz14vWKeRAiK6DlQF28PLZdcoLNcBIO92bb6GTQ8Q/13RURT6tlH2gvXMlITLYD6uI+gp2ozdF0VQXumM6ivCqGvahM8kPiDItkeGo8tB025GFQ3xFrSr06zI3/4yde7oN7m0sWk5eKWDqK5JWJQvAHac9ygq3Adr9gTNNc3QG85rzPfHe5/7wDtPwuhp/Zz6CjyhaZzwi6ivfetHdH/oP77+3PJQOsuRnqkQdCa4wWqyx6gyecpL64GTaEX7ycXUJz4GJp1B4O0X/Hg0Xp1tFV+8Ei1k6c5coHofxBrrzQinbKYo0SVJ+wn6iurGHlY5gY911aDJnMFaHXXiDp9GQyvtKfUA9QFTtBZ7gPdit0tpFd9OpwwFmlA9D/o9yNLDpxIKmI8PMnNSNtviCLVpYTITzrXEGWaq4qos0WgOPdpCenIF+eRrurjB4k0PXopYZG6gMg/D/gNBUxhAbSAmKMAAAAASUVORK5CYII=" alt="" width="15" height="17"><a href="https://beian.mps.gov.cn/#/query/webSearch?code=50022602000982" target="_blank" rel="noopener noreferrer">渝公网安备50022602000982号</a></p>
   </div>
 </footer>
 
@@ -279,7 +276,7 @@ table.cur th,table.cur td{padding:.42em .65em}
 const STEPS=[
   ["s0","输入->转成编号"],["s1","词+位置向量->X0"],["s2","归一化->ln_1"],["s3","给出三种视角->Q·K·V"],
   ["s4","算出注意力分数->att"],["s5","转成注意力权重->att"],["s6","再汇总V->y"],["s7","投影+残差连接->X1"],
-  ["s8","归一化->ln_2"],["s9","前馈+残差连接->X2"],["s10","归一化->ln_f"],["s11","词表出分->logits"],
+  ["s8","归一化->ln_2"],["s9","前馈+残差连接->X2"],["s10","归一化->ln_f"],["s11","算出词表分数->logits"],
   ["s12","转成概率分布->输出"],
   ["smap","对照大模型"],["hctop","手算对照"],["qatop","学习问答(可选)"]
 ];
@@ -2018,9 +2015,9 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="F2" data-i="'+i+'" data-j="'+j+'"':""}),probeReLU(H,L,0))}
     ${block(`h3 = h2 · W2（降维 ${DFF} → ${D}，子层真正的产出）`,mtable(H.h3,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="F3" data-i="'+i+'" data-j="'+j+'"':""}),probeFF3(H,L,0))}
-    ${block("<a href=\"#s1p\">X2</a> = X1 + h3",mtable(H.X2,{rowLabels:rowLab,colLabels:dimLab,
+    ${block("<a href=\"#s1p\">X2</a> = X1 + h3 （残差连接）",mtable(H.X2,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="F4" data-i="'+i+'" data-j="'+j+'"':""}),probeFF2(H,L,0))}
-    <div class="note"><b>X2 不是终点：是一整条 block 到此结束，接下来看模型有几层。</b>本页微缩模型只有 <b>1 层</b>，所以 X2 直接进第 10 步的 ln_f。nanoGPT 是 <b>12 层</b>，同样的 block 要重复 12 次——<b>第二层拿到的「输入」就是这张 X2</b>，它被当成新的 X0，再把第 2～9 步原样走一遍；走完 12 次才轮到 ln_f 和输出矩阵。<br>
+    <div class="note"><b>X2 是一整条 block 的结果值，接下来看模型有几层。</b>本页微缩模型只有 <b>1 层</b>，所以 X2 直接进第 10 步的 ln_f。nanoGPT 是 <b>12 层</b>，同样的 block 要重复 12 次——<b>第二层拿到的「输入」就是这张 X2</b>，它被当成新的 X0，再把第 2～9 步原样走一遍；走完 12 次才轮到 ln_f 和输出矩阵。<br>
     <br>
     三个容易混的点：<b><br>① 每层各有自己的一套参数</b>——ln_1、Wq/Wk/Wv、c_proj、ln_2、W1、W2 都是 12 份，互不共享；全模型共享的只有 <code>wte</code>、<code>wpe</code>，以及（weight tying 时）<code>lm_head</code>。<b><br>② 本页 X0 / X1 / X2 是「一条 block 内部」的编号，不是层号</b>，换一层就从 X0 重新数起。<b><br>③ 正因为每层的输入输出形状完全一样（${ids.length}×${D}）</b>，才能这样首尾相接地堆任意多层——这也是参数表里要乘 12 的来历。</div>
   `));
@@ -2062,7 +2059,7 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
   </section>`);
   out.push(`<section class="step" id="smap">
     <div class="stephead"><span class="num">✓</span><h2>对照大模型</h2></div>
-    <p>本页不是另起的一套模型，而是 <b>nanoGPT 的微缩版</b>：前向传播的每一步，都参照 nanoGPT（GPT-2 的开源复现，<code>model.py</code>），只是把规模缩到能一格格手算。</p>
+    <p>本页是 <b>nanoGPT 的微缩版</b>：前向传播的每一步，都参照 nanoGPT（GPT-2 的开源复现，<code>model.py</code>），只是把规模缩到能一步步手算。</p>
     <div class="h">第 0–12 步 ↔ nanoGPT 代码逐行对照</div>
     <table class="map">
       <tr><th style="width:44px">步</th><th style="width:300px">本页公式</th><th>nanoGPT model.py</th><th style="width:84px">判定</th></tr>
@@ -2084,15 +2081,15 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
 
     <div class="h">两边常量对照</div>
     <table class="map">
-      <tr><th style="width:130px">量</th><th style="width:230px">本页</th><th>nanoGPT · GPT-2 Small</th></tr>
-      <tr><td class="nw">词表</td><td><code>CHARS</code> 共 ${CHARS.length} 个字</td><td><code>vocab_size = 50304</code>（GPT-2 原表 50257，向上取整到 64 的倍数）</td></tr>
-      <tr><td class="nw">宽度</td><td><code>D = 8</code></td><td><code>n_embd = 768</code></td></tr>
-      <tr><td class="nw">层数 / 头数</td><td>1 / 1</td><td><code>n_layer = 12</code> / <code>n_head = 12</code></td></tr>
-      <tr><td class="nw">上下文</td><td><code>4</code></td><td><code>block_size = 1024</code></td></tr>
-      <tr><td class="nw">MLP 中间宽</td><td><code>DFF = ${DFF}</code>（2 × D）</td><td><code>4 * n_embd = 3072</code></td></tr>
-      <tr><td class="nw">LayerNorm ε</td><td><code>EPS = 1e-5</code></td><td><code>1e-5</code></td></tr>
-      <tr><td class="nw">偏置</td><td>无</td><td><code>bias=False</code></td></tr>
-      <tr><td class="nw">激活</td><td><code>relu</code></td><td><code>gelu</code></td></tr>
+      <tr><th style="width:130px">量</th><th style="width:230px">本页微缩模型</th><th>nanoGPT · GPT-2 Small</th></tr>
+      <tr><td class="nw">词表</td><td>${CHARS.length} 个字</td><td>50304 个token（GPT-2 原表 50257，向上取整到 64 的倍数）</td></tr>
+      <tr><td class="nw">宽度(维度)</td><td>8</td><td>768</td></tr>
+      <tr><td class="nw">层数 / 头数</td><td>1 / 1</td><td>12 / 12</td></tr>
+      <tr><td class="nw">上下文</td><td>4</td><td>1024</td></tr>
+      <tr><td class="nw">中间层宽度</td><td>2 × 8 = 16</td><td>4 × 768 = 3072</td></tr>
+      <tr><td class="nw">LayerNorm ε</td><td>1e-5</td><td>1e-5</td></tr>
+      <tr><td class="nw">偏置</td><td>bias=False</td><td>bias=False</td></tr>
+      <tr><td class="nw">激活函数</td><td><code>relu</code></td><td><code>gelu</code></td></tr>
       <tr><td class="nw">输出层</td><td><code>Wout</code>（${D}×${CHARS.length}，独立一张表）</td><td><code>lm_head</code>（768×50304，与 <code>wte</code> 共享权重）</td></tr>
       <tr><td class="nw">参数量</td><td><b>${toyParams}</b>（词表 ${D*CHARS.length} + 位置 ${4*D} + Q/K/V ${3*D*D} + c_proj ${D*D} + W1 ${D*DFF} + W2 ${DFF*D} + Wout ${D*CHARS.length} + γβ ${2*D}）</td><td><b>124,373,760</b>（≈ 1.24 亿，按 <code>bias=False</code> 算）= <code>wte</code> 3863 万 + <code>wpe</code> 79 万 + 12 层各 707.9 万 + <code>ln_f</code> 768（只有 γ、没有 β）；<code>lm_head</code> 与 <code>wte</code> 共享，不重复计。官方 GPT-2 权重<b>带 bias</b>，同一套结构是 124,439,808</td></tr>
       <tr><td class="nw">初始化</td><td><code>N(0, 0.5²)</code>，固定种子 20241215</td><td><code>N(0, 0.02²)</code>，<code>c_proj</code> 再乘 <code>1/√(2·n_layer)</code></td></tr>
