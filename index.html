@@ -185,6 +185,23 @@ ol.tests .ans{color:var(--muted);font-size:14px}
 .hc summary::before{content:"▸ ";color:var(--accent)}
 .hc details[open] summary::before{content:"▾ "}
 .hc .hint{font:12.5px/1.95 var(--mono);color:#4a443c;margin-top:9px;padding:11px 13px;background:var(--panel);border:1px dashed var(--line);border-radius:7px;white-space:pre-wrap;overflow-x:auto}
+/* 每题底部两个折叠：左=本步矩阵，右=看提示。展开的那个占满一行，窄屏自动上下排 */
+.hc .hc-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:11px;align-items:flex-start}
+.hc .hc-tools>details{flex:0 1 auto;min-width:0;margin-top:0}
+.hc .hc-tools>details[open]{flex:1 1 100%}
+.hc .hc-tools>details.hchint{margin-left:auto}
+.hc .hcdata-in{margin-top:9px;padding:11px 13px;background:var(--panel);border:1px dashed var(--line);border-radius:7px;display:flex;flex-direction:column;gap:12px}
+.hc .hcdata-mat{min-width:0}
+.hc .hcdata-cap{font:600 12px var(--sans);color:var(--muted);margin-bottom:4px;letter-spacing:.02em}
+.hc .hcdata-tbl{overflow-x:auto}
+.hc .hcdata-tbl table.m{font-size:11px}
+.hc .hcdata-tbl table.m th{padding:.18em .38em}
+.hc .hcdata-tbl table.m td{padding:.22em .38em}
+@media (max-width:620px){
+  .hc .hc-tools{flex-direction:column;gap:0;align-items:stretch}
+  .hc .hc-tools>details{flex:0 0 auto;width:100%;margin-top:9px}
+  .hc .hc-tools>details.hchint{margin-left:0}
+}
 .hc .hint b{color:var(--accent)}
 .hcscore{margin-top:20px;padding:13px 16px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;font:13.5px var(--sans);color:var(--muted);text-align:center}
 .hcscore b{color:var(--accent);font:600 17px var(--mono)}
@@ -254,8 +271,8 @@ table.cur th,table.cur td{padding:.42em .65em}
   <div class="wrap">
     <p class="eyebrow">微缩模型· 前向传播</p>
     <h1>大模型如何回答</h1>
-    <p class="lede">下面这条链路，就是大模型给出回答的完整流程。<b>9 个字</b>的词表、<b>8 维</b>向量、<b>1~4 个位置</b>、<b>单层单头</b>。所有数字都小到可以手算，每个带下划线的数字都能点开看完整算式。真实大模型只是把同一套结构的规模放大。</p>
-    <p class="byline">作者 <b>lu-jiawan, AI</b></p>
+    <p class="lede">要搞清楚大模型是如何回答的，其实我们要先搞清楚大模型是如何计算出第1个字的，就是我们抛给他一个问题，或一个任务，他是如何给出第1个字的，接下来我们就展开看看，这第1个字是如何产生的。下面是我们把大模型不断的缩小，缩小到可以手算的程度，真正的吃透它的运算过程。</p>
+    <p class="byline">作者 <b>lu-jiawan</b></p>
   </div>
 </header>
 
@@ -312,6 +329,7 @@ const QAS=[
   ["s1o","ln_2 是什么意思？",8],
   ["s1p","X2 是什么意思？",9],
   ["s1t","前馈网络是什么？",9],
+  ["s1u","为什么说「业界一般认为」事实知识存在 W1、W2 里？",9],
   ["s1q","logits 是什么？",11],
   ["s1r","probs[i] 是什么？",12]
 ];
@@ -412,6 +430,13 @@ function mtable(M,opt){
 
 function block(cap,inner,probeHTML){
   return `<div class="mblock"><figcaption>${cap}</figcaption>${inner}${probeHTML?`<div class="probe">${probeHTML}</div>`:""}</div>`;
+}
+
+// 手算对照里「第 k 步」的标题也直接取目录 STEPS 的名字，和正文标题同一份数据：
+// 改目录（STEPS）里的步骤名，手算对照自动跟着变，不会两边对不上。
+function stepTitle(k){
+  const row=STEPS.find(x=>x[0]==="s"+k);
+  return row?row[1]:"";
 }
 
 // 正文标题直接取目录 STEPS 里的名字，两处永不脱节。
@@ -602,26 +627,42 @@ function probeLogits(H,v){
     `核对：只用上面这 ${D} 个 4 位小数重算得 ${nu4(recalc)}，与页面值相差 ${diff.toExponential(1)}。`;
 }
 
-// 残差：子层的输出加到输入上。proj 这一项是真算出来的，X0 那一项原样搬过来。
-function probeResid(H,i,j){
+// 第 7 步的投影结果 proj = y · c_proj：只是这一步的矩阵乘，还没加残差。
+function probeProjOut(H,i,j){
   const xs=H.y[i], col=W.c_proj.map(r=>r[j]);
   const prods=xs.map((x,k)=>x*col[k]);
-  const dot=prods.reduce((a,b)=>a+b,0);
-  const base=H.X0[i][j], proj=H.proj[i][j], out=H.X1[i][j];
+  const val=H.proj[i][j];
   const ch=CHARS[ids[i]];
-  const recalc=H.y[i].reduce((s,x,k)=>s+r4v(x)*r4v(col[k]),0)+r4v(base);
-  const diff=Math.abs(recalc-out);
-  return `<span class="pt">X1[${i}][${j}] = X0[${i}][${j}] + (y · c_proj)[${i}][${j}]</span>`+
+  const recalc=H.y[i].reduce((s,x,k)=>s+r4v(x)*r4v(col[k]),0);
+  const diff=Math.abs(recalc-val);
+  return `<span class="pt">proj[${i}][${j}] = y[${i}] · c_proj 第 ${j} 列</span>`+
     `\n`+
-    `先算子层这一项：y 第 ${i} 行 × c_proj 第 ${j} 列\n`+
-    `y 第 ${i} 行（位置 ${i}「${ch}」汇总完的 8 个数）：\n   ${xs.map(s4).join("  ")}\n`+
-    `c_proj 第 ${j} 列（8×8 表从上往下竖着数第 ${j} 列）：\n   ${col.map(s4).join("  ")}\n`+
+    `y 第 ${i} 行（位置 ${i}「${ch}」汇总完的 ${D} 个数）：\n   ${xs.map(s4).join("  ")}\n`+
+    `c_proj 第 ${j} 列（${D}×${D} 表从上往下竖着数第 ${j} 列，共 ${D} 个）：\n   ${col.map(s4).join("  ")}\n`+
     `\n`+
     `① 一一对应相乘（共 ${D} 对）：\n   ${pairsOf(xs,col).join("\n   ")}\n`+
     `② 得到 ${D} 个乘积：\n   ${prods.map(s4).join("  ")}\n`+
-    `③ 相加 = 子层输出 proj[${i}][${j}]：\n   ${sumExprOf(prods)}\n   = <b>${nu4(proj)}</b>\n`+
+    `③ 相加 = 投影结果 proj[${i}][${j}]：\n   ${sumExprOf(prods)}\n   = <b>${nu4(val)}</b>\n`+
     `\n`+
-    `④ 再加上X0——原始 X0 的第 ${j} 维原样搬过来，不做任何变换：\n`+
+    `proj 是子层（注意力）的输出换了个方向，形状和 X0 一样是 ${D} 维；\n`+
+    `它还不是 X1——下一步 X1 = X0 + proj 才把原输入 X0 通过直连路径加回来。\n`+
+    `\n`+
+    `核对：只用上面这 ${D} 个 4 位小数重算得 ${nu4(recalc)}，与页面值相差 ${diff.toExponential(1)}。`;
+}
+
+// 残差：X1 = X0 + proj。proj 已经在上一步（proj 表）算好，这里直接取结果值，不再重算 y · c_proj。
+function probeResid(H,i,j){
+  const base=H.X0[i][j], proj=H.proj[i][j], out=H.X1[i][j];
+  const ch=CHARS[ids[i]];
+  const recalc=r4v(proj)+r4v(base);
+  const diff=Math.abs(recalc-out);
+  return `<span class="pt">X1[${i}][${j}] = X0[${i}][${j}] + proj[${i}][${j}]</span>`+
+    `\n`+
+    `两个加数都直接取页面上已经有的值：\n`+
+    `  · proj[${i}][${j}] = ${nu4(proj)}　← 上一张 proj 表（proj = y · c_proj）的结果，这里不再重算\n`+
+    `  · X0[${i}][${j}] = ${s4(base)}　← 位置 ${i}「${ch}」的原始输入第 ${j} 维，原样搬过来\n`+
+    `\n`+
+    `逐维相加（只有加法，没有乘法和权重）：\n`+
     `   ${nu4(proj)} + (${s4(base)}) = <b>${nu4(out)}</b>\n`+
     `\n`+
     `这一步在干什么：\n`+
@@ -630,7 +671,7 @@ function probeResid(H,i,j){
     `  · 好处一：原始信息不会被覆盖，哪怕子层什么也没学到，最差也只是保持原样\n`+
     `  · 好处二：梯度可以沿这条捷径直接回流，几十层堆起来也不会失真\n`+
     `\n`+
-    `核对：只用上面印出的 4 位小数重算得 ${nu4(recalc)}，与页面值相差 ${diff.toExponential(1)}。`;
+    `核对：用印出的 4 位小数 proj ${nu4(proj)} + X0 ${nu4(base)} 重算得 ${nu4(recalc)}，与页面值相差 ${diff.toExponential(1)}。`;
 }
 
 // 前馈第一步：升维（纯线性）。h1 = ln_2 · W1，输出 DFF 维，可以有负数。
@@ -878,19 +919,19 @@ function render(){
 
   out.push(`<section class="step" id="s0"><div class="stephead"><span class="num">第 0 步</span><h2>输入->转成编号</h2></div>
     ${picks}
-    <p>模型运算只认数值——文字必须先查表换成编号，它才能算。它内部做的绝大部分运算，是把数值乘一个权重再相加；编号就是通往这些运算的第一道门。下列就是整个微缩模型的全部词表—— ${CHARS.length} 个字，编号即数组下标。</p>
-    ${block("词表（编号 = 数组下标）",
+    <p>大模型回答前，需要做大量的运算，而模型运算前，则需要将自然语言换成编号，再通过编号查指定的数值进行运算；故，编号就是通往这些运算的第一道门，所以这一步就是将提示词转换成统一的编号。下面是我们微缩模型的全部词表—— ${CHARS.length} 个字，提示词也只能在这些词中选。</p>
+    ${block("词表",
       `<table class="m vocab"><tr><th class="rh">字</th>${CHARS.map(c=>`<th>${c}</th>`).join("")}</tr>
         <tr><th class="rh">编号</th>${CHARS.map((c,i)=>`<td>${i}</td>`).join("")}</tr>
       </table>`)}
-    <p class="dim">编号只是门牌号：<code>学=0</code> 不代表它比 <code>不=5</code> 小或重要。换一种排序，编号全变，模型行为不变——真正携带语义的是下一步查出来的那行向量。</p>
-    <p><b>提示词</b>里其实有<b>两个编号</b>，来源不同。<b>词编号</b>是查词表得来的；<b>位置编号</b>不查表，就是这个字在提示词里的顺序——从 0 开始数；同一个字放在不同的位置，词编号相同、位置编号却不同。</p>
-    <p style="margin-top:1.85em">故，提示词「${ids.map(i=>CHARS[i]).join("")}」的词编号和位置编号为 [${ids.join(", ")}]，[${ids.map((_,p)=>p).join(", ")}]。</p>
-    <div class="note">词表大小，这里是 ${CHARS.length} 个字，所以第 12 步只会吐出 ${CHARS.length} 个概率；nanoGPT 的词表是 50304 个 token（GPT-2 原表 50257，向上取整到 64 的倍数），所以它每次在 50304 个 token 里挑一个。<br>提示词长度，这里是 ${MAXLEN} 个字，所以该微缩模型的<a href="#s1f">上下文长度</a>就是 ${MAXLEN}，而 nanoGPT 的上下文长度是 1024 个 token</div>
+    <p class="dim">编号只是门牌号：<code>学=0</code> 不代表它比 <code>不=5</code> 小或重要。换一种排序，编号全变，模型行为不变——真正携带语义的是下一步查出来的向量。</p>
+    <p><b>提示词</b>里其实有<b>两个编号</b>，词编号和位置编号。<b>词编号</b>是查词表得来的；<b>位置编号</b>不查表，就是这个字在提示词里的位置顺序——从 0 开始数，0、1、2、......</p>
+    <p style="margin-top:1.85em">故，提示词「${ids.map(i=>CHARS[i]).join("")}」的词编号和位置编号分别是 [${ids.join(", ")}]，[${ids.map((_,p)=>p).join(", ")}]。</p>
+    <div class="note">词表大小，这里是 ${CHARS.length} 个字，所以第 12 步只会吐出 ${CHARS.length} 个概率；nanoGPT 的词表是 50304 个 token（GPT-2 原表 50257，向上取整到 64 的倍数），所以它每次在 50304 个 token 里挑一个。<br>提示词长度，这里是 ${MAXLEN} 个字，所以该微缩模型的<a href="#s1f">上下文长度</a>就是 ${MAXLEN} 个字，而 nanoGPT 的上下文长度是 1024 个 token</div>
   </section>`);
 
   out.push(stepCard("s1",`
-    <p>编号不能直接送进矩阵运算，要先查表变成一个 <b><a href="#s1b">8 维</a></b>浮点向量。由于<b>词向量</b>本身不含顺序信息，「学而」和「而学」会得到同样的两行——故还需加上<b>位置向量</b>。</p>
+    <p>编号不能直接送进矩阵运算，要先查表变成一个 <b><a href="#s1b">8 维</a></b>浮点向量，词编号查词向量表就得到词向量了；由于<b>词向量</b>本身不含位置信息，「学而」和「而学」会得到相同的结果——故，还需加上<b>位置向量</b>，所以继续用位置编号查位置向量表得到位置向量，最后将2个向量相加。</p>
     <div class="grid2">
       ${block(`wte · 词向量表（${CHARS.length}×${D}，每字一行）`,mtable(W.tok,{rowLabels:CHARS,colLabels:dimLab,
         cell:(i,j)=>i===CHARS.length-1&&j===0?'class="click" data-kind="TOK" data-i="'+i+'" data-j="'+j+'"':""}),
@@ -904,6 +945,7 @@ function render(){
       probeX0(H,L,0))}
     <div class="note">X0矩阵中每一行的 8 个数值表示：自己是什么字、排在第几位，但不知道提示词里还有谁。</div>
   `));
+    
 
   const pairs=[];
   for(let i=0;i<CHARS.length;i++)for(let j=i+1;j<CHARS.length;j++)pairs.push([i,j]);
@@ -1305,7 +1347,7 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
       <li><b>Key 是每本书书脊上的标题</b>——它不承载正文内容，只负责被比对、被检索。</li>
       <li><b>Value 是书里的正文</b>——一旦某本书被选中，你带走的是它的内容，而不是标题。</li>
     </ul>
-    <p class="dim">第 4 步用 Q 和 K 打分（你搜的词与书标题有多匹配），第 5 步把分数变成百分比，第 6 步按这个百分比把各本书的正文（V）混合起来。三步连起来，才是完整的一次“查资料”。</p>
+    <p class="dim">第 4 步用 Q 和 K 打分（你搜的词与书标题有多匹配），第 5 步把分数变成权重，第 6 步按这个权重把各本书的正文（V）混合起来。三步连起来，才是完整的一次“查资料”。</p>
 
     <h3 class="h">四、为什么“标签”和“内容”要分开</h3>
     <p>这是整套设计最关键的取舍。如果 K 和 V 是同一个向量，那么“被检索的依据”和“被取走的内容”就被绑死了：一个位置为了容易被找到，就得把自己写成好检索的样子，可那样一来它交出去的内容也变形了。</p>
@@ -1327,11 +1369,11 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
   </section>`);
 
   out.push(stepCard("s2",`
-    <p>矩阵相乘会把数值放大，几十层下来会爆掉。LayerNorm 对<b>每一行</b>单独做标准化：减均值、除标准差，再乘 γ、加 β。这里 γ=1、β=0（便于手算）。</p>
+    <p>矩阵相加会把数值放大，几十层下来会爆掉。LayerNorm 对<b>每一行</b>单独做标准化：减均值、除标准差，再乘 γ、加 β。这里 γ=1、β=0（便于手算）。</p>
     ${block("<a href=\"#s1h\">ln_1</a> = (X0 − mean) / √(var + 1e-5) × γ + β",mtable(H.ln_1,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="ln_1" data-i="'+i+'" data-j="'+j+'"':""}),
       probeln_1(H,L,0))}
-    <div class="note">注意运算是按行而不是按列：每个字自己的 8 个分量被归一化，字与字之间互不影响。</div>
+    <div class="note">注意：运算是按行而不是按列：每个字自己的 8 个分量被归一化，字与字之间互不影响。</div>
   `));
 
   out.push(stepCard("s3",`
@@ -1351,6 +1393,9 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
     ${block("V = ln_1 · Wv",mtable(H.V,{rowLabels:rowLab,colLabels:dimLab,cell:(i,j)=>i===L&&j===0?'class="click" data-kind="V" data-i="'+i+'" data-j="'+j+'"':""}),probeKV(H,L,0,"V"))}
 
     <div class="note">一句话记住：<b>Q 是问题，K 是索引，V 是答案</b>。注意力做的事就是“用问题去查索引，再把答案按匹配度混合起来”——第 4、5、6 步会把这句抽象的话变成具体的三次矩阵运算。</div>
+    <div class="note"><b>本页是「单头」：这套注意力只算一遍。接下来看真实模型的「多头」。</b>真实模型（GPT-2 是 <b>12 个头</b>）把这份运算同时做 <b>H 份</b>：把 ${D} 维切成 H 份、每份 <code>${D}/H</code> 维（GPT-2：768/12 = 64 维），第 3–6 步对每个头各走一遍（各自一套 Q/K/V、各自一张 att 权重表、各自一个加权求和 y），再把 H 个头的结果<b>拼回 ${D} 维</b>，交给第 7 步的 c_proj 统一投影。本页把 H 取成 1（表里「层数 / 头数」的 1 / 1），所以看到的就是其中一份。<br>
+    <br>
+    三个容易混的点：<b><br>① 多头不是多了一步，而是第 3–6 步这「一整段」并行做 H 份</b>——切片在 Q/K/V 之后（第 3 步末），拼接在第 6 步的 y 之后、第 7 步 c_proj 之前。<b><br>② 每个头只分到 ${D}/H 维</b>，所以「注意力分数里的 √」在真实模型里是 <code>√(${D}/H)</code>（GPT-2：768/12 = 64 维 → 除以 √64 = 8），不是 √768；本页只有 1 个头，才是 √${D}。<b><br>③ 不同头看不同的关系</b>：<code>Wq/Wk/Wv</code> 切片后每个头各有一套参数，有的头盯相邻字、有的头盯主语和动词——最后靠 c_proj 把它们拼回同一个 ${D} 维空间。</div>
   `));
 
   // ====== 问答：梯度是什么 ======
@@ -1362,7 +1407,7 @@ cos = ${n4(exDot)} / (${n4(exNa)} × ${n4(exNb)}) = <b>${n4(exCos)}</b></div>
   const gBase=1-gTab[0].mx;
   qas.push(`<section class="step qa-step" id="s1k">
     <div class="stephead"><span class="num">${QALABEL["s1k"]}</span><h2>梯度是什么</h2></div>
-    <div class="qa-q"><span class="pt">提问</span>第 4 步说「不缩放的话 softmax 会被推到极端、梯度几乎为零」——梯度到底是什么？为什么它一接近零，模型就学不动了？</div>
+    <div class="qa-q"><span class="pt">提问</span>第 4 步说「不缩放的话 下一步softmax 时，会被推到极端、梯度几乎为零」——梯度到底是什么？为什么它一接近零，模型就学不动了？</div>
 
     <h3 class="h">一、一句话：梯度是「损失对参数的斜率」</h3>
     <p>模型学东西，靠的是<b>把参数一点一点往对的方向拧</b>。参数就是各张权重矩阵里的那些数。往哪边拧、一次拧多少，都由一个数决定：梯度。</p>
@@ -1539,7 +1584,7 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
       <div class="ans">因为 <b>V 本身就有负值</b>。凸组合保证的是「结果落在参与组合的那些数的最大最小之间」，不是「结果为正」——V 的区间跨过了 0，混出来的数自然也可能为负。权重非负只排除「反向贡献」，不排除「贡献的是负数」。第 ${L} 行完整的 8 个分量是 ${H.y[L].map(v=>s4(v)).join("　")}。</div>
     </details>
     <details><summary>y 和 X1 有什么区别？不都是「这个位置汇总后的向量」吗？</summary>
-      <div class="ans">不是同一个东西。<b>y 只含「从别处汇总来的信息」</b>，是这一层的增量；<b>X1 = X0 + y · c_proj 才含「这个字自己」</b>。看第 0 维：y 是 ${n4(aoVal)}，X1 是 ${n4(H.X1[L][0])}——差别就在 X0 那一份原始信息有没有加回来。残差连接的意义正是让这两部分并存，而不是让子层把原信息覆盖掉。</div>
+      <div class="ans">不是同一个东西。<b>y 只含「从别处汇总来的信息」</b>，是这一层的增量；<b>X1 = X0 + proj 才含「这个字自己」</b>。看第 0 维：y 是 ${n4(aoVal)}，X1 是 ${n4(H.X1[L][0])}——差别就在 X0 那一份原始信息有没有加回来。残差连接的意义正是让这两部分并存，而不是让子层把原信息覆盖掉。</div>
     </details>
   </section>`);
 
@@ -1550,11 +1595,11 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
   const xnCaus=Math.max(...H.y[0].map((v,j)=>Math.abs(v-H.V[0][j])));
   qas.push(`<section class="step qa-step" id="s1n">
     <div class="stephead"><span class="num">${QALABEL["s1n"]}</span><h2>X1 是什么意思</h2></div>
-    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + y · c_proj」，X1 是什么？X0、ln_1、X1、X2 这几个名字怎么区分？</div>
+    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + proj」（其中 proj = y · c_proj），X1 是什么？X0、ln_1、X1、X2 这几个名字怎么区分？</div>
 
     <h3 class="h">一、一句话：X1 是「注意力子层做完、残差也加完」的那张表</h3>
     <p>沿用第 1 步的记号：<b>X 表示当前这张表，下标表示它被加工过几次</b>。X0 是刚查完词向量、还没进网络的原始表；X1 就是它从注意力子层绕了一圈回来之后的样子。<b>形状完全不变（${ids.length}×${D}），变的只是每一行里那 ${D} 个数</b>：X0 每一行只有「这个字自己 + 它在第几位」，X1 每一行额外掺进了这句话里其他位置的信息。</p>
-    <div class="formula">X1 = X0 + y · c_proj　　形状与 X0 完全相同
+    <div class="formula">X1 = X0 + proj　（proj = y · c_proj）　　形状与 X0 完全相同
    = 原来的自己 + 从上下文汇总来的增量</div>
     <p>所以 X1 是整条链路里<b>第一张「看过上下文」的表</b>：第 1 步的 X0 只认得一个字，到 X1 才第一次认得整句话。</p>
 
@@ -1581,11 +1626,11 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
   const rsBig=rsP.map((v,j)=>({j,v,a:Math.abs(v)})).sort((a,b)=>b.a-a.a)[0];
   qas.push(`<section class="step qa-step" id="s1s">
     <div class="stephead"><span class="num">${QALABEL["s1s"]}</span><h2>残差是什么</h2></div>
-    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + y · c_proj」。残差是什么？残差连接又是什么？为什么是「加」而不是「替换」？</div>
+    <div class="qa-q"><span class="pt">提问</span>第 7 步写的是「X1 = X0 + proj」（其中 proj = y · c_proj）。残差是什么？残差连接又是什么？为什么是「加」而不是「替换」？</div>
 
-    <h3 class="h">一、一句话：残差就是y· c_proj的输出，残差连接就是指X0 + y · c_proj这种结构</h3>
+    <h3 class="h">一、一句话：残差就是 proj = y · c_proj 的输出，残差连接就是指 X1 = X0 + proj 这种结构</h3>
     <p>注意力子层算出一份增量，出口处不拿它顶掉原来的输入，而是<b>两条路一起走、最后相加</b>。一条路把输入原封不动地送到出口（这条近路叫 <b>shortcut</b>），另一条路穿过子层算出「应该改多少」，两者在出口处逐维相加。</p>
-    <div class="formula">X1 = X0 + y · c_proj<br><br>子层输出 = 原样的 X0　+　子层算出的「改动量/残差」</div>
+    <div class="formula">X1 = X0 + proj　（proj = y · c_proj）<br><br>子层输出 = 原样的 X0　+　子层算出的「改动量/残差」</div>
     <p>所以「残差」这个词指的是<b>加号右边那一项</b>——子层输出的是「在输入基础上要挪动的量」，不是「最终结果本身」。整条式子读作：<b>新的 = 旧的 + 改动</b>。</p>
 
     <p class="dim">这个结构不是 Transformer 发明的，它来自 2015 年的 ResNet（残差网络）：正是靠它，网络才第一次能堆到上百层而不退化。Transformer 每个子层外面都套了这一层，本页 ${D} 行 × ${D} 列的 X1 就是套完之后的结果。</p>
@@ -1658,7 +1703,7 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <p class="dim">顺带看下两个容易忽略的点：<br><b>① 尺寸：</b>γ、β 各是一个<b>长度为 ${D} 的向量</b>（本页 ${D} 个数、GPT-2 是 768 个数），不是 ${D}×${D} 的矩阵——第 k 维只配一个缩放系数和一个平移量，各维互不交叉。也正因为它是「每维一个」而不是「每行一个」，同一列共用同一份 γ、β。<br>γ = [γ0, γ1, γ2, γ3, γ4, γ5, γ6, γ7]    # 初始化通常全为 1<br>β = [β0, β1, β2, β3, β4, β5, β6, β7]   # 初始化通常全为 0</b><b><br>② 套数：</b>本页 ln_1、ln_2、ln_f 三处<b>共用同一组</b>（都是 1 和 0）；真实模型每个 LayerNorm 各有独立的一套，所以参数表里会看到 <code>ln_1</code>、<code>ln_2</code>、<code>ln_f</code> 三套。每个 LN 是 768 个 γ（真带 bias 的训练里再加 768 个 β），GPT-2 small 一共 25 个 LN，合计 38,400 个；本页这三种全部固定成 1 和 0，<b>可学参数是 0 个</b>。</p>
     <h3 class="h">四、自测（点开看答案）</h3>
     <details><summary>既然 ln_1 已经把 X0 归一化过了，为什么 X1 还要再归一化一次？</summary>
-      <div class="ans">因为<b>跑完注意力又加了一次残差</b>：X1 = X0 + y · c_proj。这一步的输入是 ln_1（归一化过的），但加回来的 X0 是<b>没归一化</b>的原始值，两者相加后尺度重新变得随意。ln_1 的成果到这里已经用完了，ln_2 面对的是崭新的一组数。归一化只在<b>子层的入口</b>做，不是在出口做。</div>
+      <div class="ans">因为<b>跑完注意力又加了一次残差</b>：X1 = X0 + proj。这一步的输入是 ln_1（归一化过的），但加回来的 X0 是<b>没归一化</b>的原始值，两者相加后尺度重新变得随意。ln_1 的成果到这里已经用完了，ln_2 面对的是崭新的一组数。归一化只在<b>子层的入口</b>做，不是在出口做。</div>
     </details>
     <details><summary>ln_2 能不能改成「先归一化再加残差」？</summary>
       <div class="ans">那就是 <b>Post-LN</b>（早期 Transformer 论文的写法）：<code>LN(x + Sublayer(x))</code>。它不是不能跑，但对深层网络更难训，需要精心的学习率预热才不崩。现在主流是 <b>Pre-LN</b>（本页写法）：<code>x + Sublayer(LN(x))</code>——残差这一支保持原始数值，梯度可以一路直通到底，所以几十层也稳。<b>认准一个标志：残差加的是没归一化过的 X0 / X1，就是 Pre-LN。</b></div>
@@ -1685,13 +1730,13 @@ w = 1.7712   梯度 = −2.4576  →  新 w = <b>2.0170</b>
     <p>沿用前面的记号：<b>X 表示当前这张表，下标表示它被加工过几次</b>。X0 是刚查完词向量、X1 是注意力子层的出口，X2 则是<b>前馈子层绕了一圈回来之后</b>的样子。形状一次都没变过——始终 <b>${ids.length} 行 × ${D} 列</b>。</p>
     <div class="formula">X2 = X1 + h3　　　h3 = h2 · W2
   形状与 X0、X1 完全相同；变的只是每一行那 ${D} 个数</div>
-    <p>三次「改写」的原料不一样：X0 每行只有「这个字 + 它在第几位」；X1 掺进了<b>同一句话里其他位置</b>的信息（注意力的功劳）；X2 再掺进<b>前馈网络算出来的东西</b>——业界一般认为事实知识主要存在 W1、W2 这两层里。所以 X2 是整条链路里第一张「既有上下文、又过了一遍知识」的表。</p>
+    <p>三次「改写」的原料不一样：X0 每行只有「这个字 + 它在第几位」；X1 掺进了<b>同一句话里其他位置</b>的信息（注意力的功劳）；X2 再掺进<b>前馈网络算出来的东西</b>——<a href="#s1u">业界一般认为</a>事实知识主要存在 W1、W2 这两层里。所以 X2 是整条链路里第一张「既有上下文、又过了一遍知识」的表。</p>
     <p class="dim">位置 ${L} 的 X2 最后一行是 ${x2Out.map(v=>s4(v)).join("　")}。它也是这一层 block 的出口：出了 X2，注意力 + 前馈这条 block 就结束了，接下来只剩 ln_f 和输出矩阵。</p>
 
     <h3 class="h">二、名字对照：X2 前面一站是什么</h3>
     <table class="cur">
       <tr><th>记号</th><th>等于什么</th><th>出现在</th></tr>
-      <tr><td class="l nw">X1</td><td class="l">X0 + y · c_proj —— 第一次残差</td><td class="nw">第 7 步</td></tr>
+      <tr><td class="l nw">X1</td><td class="l">X0 + proj —— 第一次残差</td><td class="nw">第 7 步</td></tr>
       <tr><td class="l nw">ln_2</td><td class="l">LN(X1) —— 对 X1 归一化的结果，前馈的入口</td><td class="nw">第 8 步</td></tr>
       <tr><td class="l nw">h1</td><td class="l">ln_2 · W1 —— 升维（${D} → ${DFF} 维），<b>还没过 ReLU</b>，可以有负数</td><td class="nw">第 9 步</td></tr>
       <tr><td class="l nw">h2</td><td class="l">ReLU(h1) —— 逐维 max(0, ·)，仍是 ${DFF} 维，已经是非负的</td><td class="nw">第 9 步</td></tr>
@@ -1780,7 +1825,7 @@ h2 = ReLU(h1)　　　${DFF} 维 → ${DFF} 维（非线性，逐维 max(0,·)�
 h3 = h2 · W2　　　　${DFF} 维 → ${D} 维（降回原宽度）<br>
 X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
     <p class="dim">本页中间宽度取 <code>DFF = ${DFF} = 2×D</code>，让「升维」真的升上去：${D} 维 → ${DFF} 维 → ${D} 维。真实模型这里是 <b>4 倍</b>（768 → 3072 → 768），下面第二节解释为什么一定要比原来宽。</p>
-    <p>所以「前馈」这个名字里的 <b>feed-forward</b> 是相对「反馈」说的：信息只朝一个方向流，没有循环、不回头。业界一般认为<b>事实知识主要存在 W1、W2 这两层权重里</b>——注意力负责「把相关的字拉到一起」，前馈负责「拿这些字去查脑子里的知识」。</p>
+    <p>所以「前馈」这个名字里的 <b>feed-forward</b> 是相对「反馈」说的：信息只朝一个方向流，没有循环、不回头。<a href="#s1u">业界一般认为</a><b>事实知识主要存在 W1、W2 这两层权重里</b>——注意力负责「把相关的字拉到一起」，前馈负责「拿这些字去查脑子里的知识」。</p>
 
     <h3 class="h">二、为什么要「先升维再降维」</h3>
     <p>真实模型里中间层比输入宽（GPT-2 是 768 → 3072 → 768）。升维不是装饰，它给了模型一块「草稿纸」：</p>
@@ -1830,6 +1875,51 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
     </details>
     <details><summary>中间宽度 DFF 为什么取 4 倍？本页为什么取 2 倍？</summary>
       <div class="ans"><b>4 倍是经验值，不是硬规定。</b>取 1 倍（等于不升维）也能跑，但中间层的「草稿纸」太小，能同时激活的特征组合有限；取 16 倍会成倍增加参数（一层就是 <code>${D}×${16*D}×2 = ${D*16*D*2}</code>，本页现在 DFF=2×D 只有 <code>${D}×${DFF}×2 = ${D*DFF*2}</code>），显存和训练成本都顶不住，而收益很快饱和。所以主流模型（GPT-2、GPT-3、LLaMA 早期）都用 4 倍。<b>LLaMA 后期改成了另一种比例（如 8/3 倍再对齐到某个整数）</b>，靠的是更省参数的 SwiGLU 结构——但「升维 → 非线性 → 降维」这个骨架没有变。本页取 <code>DFF = 2 × ${D} = ${2*D}</code> 是折中：既让「升维」真的发生（${D} → ${DFF} → ${D}），又让 ${DFF} 列的表格不至于太宽（窄屏上可以横向滚动）。真实模型的 4 倍只是把同一套算法算得更宽。</div>
+    </details>
+  </section>`);
+
+  // —— 问答：业界一般认为事实知识存在 W1/W2 ——
+  qas.push(`<section class="step qa-step" id="s1u">
+    <div class="stephead"><span class="num">${QALABEL["s1u"]}</span><h2>为什么说「业界一般认为」事实知识存在 W1、W2 里</h2></div>
+    <div class="qa-q"><span class="pt">提问</span>第 9 步说「业界一般认为事实知识主要存在 W1、W2 这两层权重里」。为什么是「一般认为」，而不是「设计出来就是这样」？这个说法从哪来的？</div>
+
+    <h3 class="h">一、一句话：这是训练之后的观察，不是做模型时的设计规定</h3>
+    <p>搭模型的人（包括 GPT-2、nanoGPT 的作者）在设计前馈层时，写下的只是「升维 → 激活 → 降维」这两次矩阵乘；<b>没有哪一行代码说「事实知识请存到这里」</b>。训练完成之后，研究者拿训好的模型做实验，才逐渐发现：很多事实（比如「巴黎是法国首都」）的「存取位置」集中在前馈层的 W1、W2 上。所以它是<b>从已训练模型里观察出来的经验规律</b>，不是设计意图。</p>
+
+    <h3 class="h">二、证据从哪来：把前馈层看成「键值记忆」</h3>
+    <p>主流解释是 2021 年 Geva 等人提出的「<b>前馈层是键值记忆</b>」：</p>
+    <table class="cur">
+      <tr><th>前馈层里的存在</th><th>类比</th><th>在做什么</th></tr>
+      <tr><td class="l nw">W1 的每一列</td><td class="l nw">键 / key</td><td class="l">一个「查询模式」：检测输入里有没有某种特征组合</td></tr>
+      <tr><td class="l nw">ReLU 之后生效的维</td><td class="l nw">命中</td><td class="l">哪些模式被当前输入触发了（负值被压成 0 = 没命中）</td></tr>
+      <tr><td class="l nw">W2 的每一行</td><td class="l nw">值 / value</td><td class="l">命中后往残差里写回的内容（对下一个字的倾向）</td></tr>
+    </table>
+    <p>之后更直接的证据来自「<b>定位 + 编辑</b>」实验：2022 年 Meng 等人的 ROME 用因果追踪找到某些事实对应的前馈层权重，把那一小块权重改掉，模型对「巴黎在哪个国家」的回答就跟着变，而其它问题的回答基本不受影响。另一批工作（如 2022 年的「知识神经元」）也发现前馈层里存在对特定事实特别敏感的神经元。这些都支持「事实知识主要存在 W1、W2」这个说法。</p>
+
+    <h3 class="h">三、为什么写「一般认为」，而不是「事实就是」</h3>
+    <p>因为它是<b>实验结论，不是定理</b>：</p>
+    <table class="cur">
+      <tr><th>为什么留有余地</th><th>说明</th></tr>
+      <tr><td class="l nw">不是「只」</td><td class="l">「主要」是程度判断——注意力层、词向量里也可以携带一部分知识，不是全部都在前馈层</td></tr>
+      <tr><td class="l nw">因模型而异</td><td class="l">不同模型规模、不同训练数据、不同知识类型（事实 vs 技能 vs 常识），分布不完全一样</td></tr>
+      <tr><td class="l nw">仍有争议</td><td class="l">有的研究认为知识是分散表示的；「哪一个权重对应哪条事实」并没有一一对应的通用答案</td></tr>
+      <tr><td class="l nw">训练出来才知道</td><td class="l">结构是人为设计的，但「知识落在哪里」是训练数据 + 梯度下降自己形成的，换个初始化/数据就要重新观察</td></tr>
+    </table>
+    <p class="dim">所以更准确的说法是：<b>训练好的大模型里，事实知识「主要」可以从前馈层的 W1、W2 读出和改动</b>——这是目前最被接受的工作解释。</p>
+
+    <h3 class="h">四、回到本页：W1、W2 是随机数，这里没有知识</h3>
+    <p>本页的微缩模型<b>没有训练</b>，W1、W2 是固定种子抽出来的随机数（见 <a href="#s1t">前馈网络</a> 里的权重来源）。所以它演示的是「事实知识如果存在前馈层里，会以什么方式存取」——<b>结构</b>，不是真的事实。训练过程会反复调整这两层权重，把「键」和「值」往对的方向推；训完之后，这些数字才可能有语义。</p>
+    <div class="warn">一个容易混淆的点：本页第 9 步说「前馈的这两层权重里存在知识」，说的是<b>训练后的大模型</b>（比如 GPT-2 的 3072 维中间层），不是在说本页这张随机的 8×16 表里藏着什么。</div>
+
+    <h3 class="h">五、自测（点开看答案）</h3>
+    <details><summary>既然知识主要在前馈层，那注意力层是不是可以删掉？</summary>
+      <div class="ans"><b>不行。</b>前馈层的每个位置只吃自己那一行，看不到别的字；它拿到的那一行，是注意力先把「别的位置的信息」汇总进来的结果（第 3–7 步）。没有注意力，第 9 步的前馈就不知道当前该拿什么去「查」——键值记忆里的「键」也匹配不上上下文。两者分工不同：注意力负责汇上下文，前馈负责拿上下文去查知识。</div>
+    </details>
+    <details><summary>「业界一般认为」能不能改成「事实是」？</summary>
+      <div class="ans">不建议。这个结论来自可解释性研究的观察：证据很强，但不是数学定理，而且「主要」「存在其中」都是程度和范围上的判断（注意力、词向量里也有知识，不同模型不一样）。用「一般认为」是在说明<b>这是目前研究界的主流解释</b>，而不是设计规范或绝对真理。</div>
+    </details>
+    <details><summary>本页的 W1 有 ${DFF} 列，每一列就是一条事实吗？</summary>
+      <div class="ans">不是。本页是<b>未训练</b>的微缩模型，W1 的 ${DFF} 列只是 ${DFF} 个随机方向，和「巴黎是法国首都」没有任何关系。就算在训练好的大模型里，一列也不是「一条事实」——它是很多事实共用的模式，事实更像是多列组合后写回的结果。「键值记忆」是一个理解框架，不是一条事实 = 一列。</div>
     </details>
   </section>`);
 
@@ -1950,7 +2040,7 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
   </section>`);
 
   out.push(stepCard("s4",`
-    <p>位置 i 与位置 j 的匹配度 = 两者的 Q、K 点积，再除以 √${D} 缩放。<b>为什么缩放</b>：维度越高，点积的方差越大，不缩放的话 softmax 会被推到极端、<a href="#s1k">梯度</a>几乎为零。</p>
+    <p>位置 i 与位置 j 的匹配度 = 两者的 Q、K 点积，再除以 √${D} 缩放。<b>为什么缩放</b>：维度越高，点积的方差越大，不缩放的话，下一步softmax时，会被推到极端、<a href="#s1k">梯度</a>几乎为零。</p>
     ${block("<a href=\"#s1i\">att</a> = Q·Kᵀ / √8",
       `<table class="m"><tr><th></th>${rowLab.map(c=>`<th>${c}</th>`).join("")}</tr>${
         H.masked.map((row,i)=>`<tr><th class="rh">${rowLab[i]}</th>${
@@ -1991,7 +2081,9 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
     <p>汇总结果先乘一个投影矩阵，再<b>加上原始的 X0</b>。<b><a href="#s1s">残差</a></b>的意义：子层只需学「增量」，原始信息不被覆盖——这是能把几十层堆起来的前提。</p>
     ${block("c_proj（8×8，纵向是列：第 j 列 × y 得第 j 维）",mtable(W.c_proj,{rowLabels:dimLab,colLabels:dimLab,
       cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="c_proj" data-i="7" data-j="0"':""}),probeWeight("c_proj",7,0))}
-    ${block("<a href=\"#s1n\">X1</a> = X0 + y · c_proj",mtable(H.X1,{rowLabels:rowLab,colLabels:dimLab,
+    ${block(`proj = y · c_proj（投影结果，${D} 维）`,mtable(H.proj,{rowLabels:rowLab,colLabels:dimLab,
+      cell:(i,j)=>i===L&&j===0?'class="click" data-kind="P7" data-i="'+i+'" data-j="'+j+'"':""}),probeProjOut(H,L,0))}
+    ${block("<a href=\"#s1n\">X1</a> = X0 + proj (残差连接)",mtable(H.X1,{rowLabels:rowLab,colLabels:dimLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="R7" data-i="'+i+'" data-j="'+j+'"':""}),probeResid(H,L,0))}
   `));
 
@@ -2002,12 +2094,12 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
   `));
 
   out.push(stepCard("s9",`
-    <p>逐个位置做同一个变换：升维 → ReLU（负值归零，引入非线性）→ 降维，最后再加上残差。<b><a href="#s1t">前馈网络</a></b>的这两层权重里，<b>业界一般认为事实知识主要存在其中</b>。这里中间维度取 ${DFF}（2×D），真实模型约为 4×D。</p>
+    <p>逐个位置做同一个变换：升维 → ReLU（负值归零，引入非线性）→ 降维，最后再加上残差。<b><a href="#s1t">前馈网络</a></b>的这两层权重里，<b><a href="#s1u">业界一般认为</a>事实知识主要存在其中</b>。这里中间层宽度取 ${DFF}（2×D），真实模型约为 4×D。</p>
     <div class="grid2">
       ${block(`W1（${D}×${DFF}，纵向是列：第 j 列 × ln_2 得中间层第 j 维）`,mtable(W.W1,{rowLabels:dimLab,colLabels:midLab,
         cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="W1" data-i="7" data-j="0"':""}),probeWeight("W1",7,0))}
       ${block(`W2（${DFF}×${D}，纵向是列：第 j 列 × h2 得 h3 第 j 维）`,mtable(W.W2,{rowLabels:midLab,colLabels:dimLab,
-        cell:(i,j)=>i===7&&j===0?'class="click" data-kind="WGT" data-w="W2" data-i="7" data-j="0"':""}),probeWeight("W2",7,0))}
+        cell:(i,j)=>i===DFF-1&&j===0?'class="click" data-kind="WGT" data-w="W2" data-i="'+(DFF-1)+'" data-j="0"':""}),probeWeight("W2",DFF-1,0))}
     </div>
     ${block(`h1 = ln_2 · W1（升维 ${D} → ${DFF}，还没过 ReLU）`,mtable(H.h1,{rowLabels:rowLab,colLabels:midLab,
       cell:(i,j)=>i===L&&j===0?'class="click" data-kind="F1" data-i="'+i+'" data-j="'+j+'"':""}),probeFF1(H,L,0))}
@@ -2040,11 +2132,14 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
         <tr><th class="rh">logit</th>${H.logits.map((v,i)=>`<td class="click" data-kind="O" data-i="0" data-j="${i}">${n4(v)}</td>`).join("")}</tr>
       </table>`,probeLogits(H,0))}
     <div class="note">注意 Wout 的形状是 ${D}×${CHARS.length}：把 ${D} 维隐藏向量映射回 ${CHARS.length} 个字的分数。nanoGPT模型这一层是 768×50304 量级，看着很大；但 nanoGPT 把 <code>lm_head.weight</code> 和 <code>wte</code> 共用同一份权重（weight tying），<b>所以它其实不额外占参数</b>——本页为了让 Wout 能单独成表，才让它独立出来。（Wout 就是 lm_head.weight）<br></div>
+    <div class="note"><b>既然只取最后一行，前面那些行能不能不算？</b>能省一部分，但不能一路省到第 3 步。<b>第 7 步之后（proj → X1 → ln_2 → h1 → h2 → h3 → X2 → ln_f）</b>都可以只算最后一行：前馈和 LayerNorm 都是逐位置独立的，第 i 行只吃第 i 行，且算完只服务于「预测下一个字」的输出，前面 0~${L-1} 行在这里再没人读。<b>第 3–6 步不行</b>：位置 ${L} 的注意力要看前面所有位置（因果掩码只挡未来），需要每个位置的 K、V；所以 K、V 必须全算，Q 其实也只要最后一行，从 y[${L}] 往后才真正只剩一行。<br>
+    <br>
+    真实大模型里：<b>训练时不能省</b>——每个位置都要预测它的下一个字，所有行都得算；<b>推理时</b>通常「prefill」先把整段一次并行算完（顺手把每层的 K、V 存进 KV cache），到逐字生成那一步就真的只算新来的最后一行，中间层仍然只有最后一层的前馈可以省掉其余行。本页只有 1 层、4 行 × 8 列，全列出来是为了让你看清每个位置各自算了什么。</div>
   `));
 
   out.push(`<section class="step" id="s12">
     <div class="stephead"><span class="num">第 12 步</span><h2>输出·概率分布</h2></div>
-    <p>模型给出了一张概率分布，要怎么从分布里挑一个字，由两个旋钮决定：温度 T 和 top-k。温度 T→0 时分布几乎只剩第一名，输出确定但会重复；温度 T 大时靠后的字概率上升，更发散也更容易出错。这就是「严肃任务调低温度、创作任务调高温度」的机制来源。</p>
+    <p>模型给出了一张概率分布，要怎么从分布里挑一个字，由两个旋钮决定：温度 T 和 top-k。温度 T→0 时分布几乎只剩第一名，输出确定但会重复；温度 T 大时靠后的字概率上升，更发散也更容易出错、更容易产生幻觉。这就是「严肃任务调低温度、创作任务调高温度」的机制来源。</p>
     <div class="ctrl">
       <div class="field"><span>温度 T</span><input id="temp" type="range" min="0.1" max="2" step="0.05" value="${ui.temp}"><output id="tempv">${ui.temp.toFixed(2)}</output></div>
       <div class="field"><span>top-k</span><input id="topk" type="range" min="1" max="${CHARS.length}" step="1" value="${ui.k}"><output id="topkv">${ui.k}</output></div>
@@ -2070,7 +2165,7 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
       <tr><td class="nw">4</td><td><code>att = Q·Kᵀ/√8</code>，<code>j&gt;i → −∞</code></td><td><code>q @ k.transpose(-2,-1) * 1/√(n_embd//n_head)</code>；<code>masked_fill(bias==0, -inf)</code></td><td class="l">一致</td></tr>
       <tr><td class="nw">5</td><td><code>att = softmax(att)</code></td><td><code>att = F.softmax(att, dim=-1)</code></td><td class="l">一致</td></tr>
       <tr><td class="nw">6</td><td><code>y = att · V</code></td><td><code>y = att @ v</code></td><td class="l">一致</td></tr>
-      <tr><td class="nw">7</td><td><code>X1 = X0 + y · c_proj</code></td><td><code>y = self.c_proj(y)</code>；<code>x = x + self.attn(ln_1(x))</code></td><td class="l">一致（两处代码合成一步）</td></tr>
+      <tr><td class="nw">7</td><td><code>X1 = X0 + proj</code>（<code>proj = y · c_proj</code>）</td><td><code>y = self.c_proj(y)</code>；<code>x = x + self.attn(ln_1(x))</code></td><td class="l">一致（两处代码合成一步）</td></tr>
       <tr><td class="nw">8</td><td><code>ln_2 = (X1−mean)/√(var+1e-5)</code></td><td><code>self.ln_2(x)</code></td><td class="l">一致</td></tr>
       <tr><td class="nw">9</td><td><code>h1 = ln_2·W1</code>；<code>h2 = ReLU(h1)</code>；<code>h3 = h2·W2</code>；<code>X2 = X1 + h3</code></td><td><code>x = c_fc(x); x = gelu(x); x = c_proj(x)</code>；残差</td><td class="l"><b>仅激活不同</b>：ReLU vs GELU</td></tr>
       <tr><td class="nw">10</td><td><code>ln_f = (X2−mean)/√(var+1e-5)</code></td><td><code>self.transformer.ln_f(x)</code></td><td class="l">一致</td></tr>
@@ -2082,7 +2177,7 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
     <div class="h">两边常量对照</div>
     <table class="map">
       <tr><th style="width:130px">量</th><th style="width:230px">本页微缩模型</th><th>nanoGPT · GPT-2 Small</th></tr>
-      <tr><td class="nw">词表</td><td>${CHARS.length} 个字</td><td>50304 个token（GPT-2 原表 50257，向上取整到 64 的倍数）</td></tr>
+      <tr><td class="nw">词表</td><td>${CHARS.length} 个字</td><td>50304 个token</td></tr>
       <tr><td class="nw">宽度(维度)</td><td>8</td><td>768</td></tr>
       <tr><td class="nw">层数 / 头数</td><td>1 / 1</td><td>12 / 12</td></tr>
       <tr><td class="nw">上下文</td><td>4</td><td>1024</td></tr>
@@ -2122,24 +2217,24 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
   const topIdx=H.logits.indexOf(lgMax), topCh=CHARS[topIdx], topP=lgExps[topIdx]/lgDen;
 
   HCHECKS=[
-    {k:"0",t:"提示词转成编号",f:"词编号 + 位置编号（两个都要填）",
+    {k:"0",f:"词编号 + 位置编号（两个都要填）",
      sub:`提示词，最后一个位置上的字`,
      q:`词编号 = 这个字在 ${CHARS.length} 个字的词表里的下标<br>位置编号 = 它排在第几个`,
-     h:`词表：${CHARS.map((c,i)=>c+" = "+i).join("　")}\n\n当前 ${ids.length} 个位置：\n${ids.map((id,p)=>`  位置 ${p} = 「${CHARS[id]}」`).join("\n")}\n\n最后一个位置是「${lastWord}」\n词编号：查上面的词表 → ?\n位置编号：${ids.length} 个位置从 0 数起，最后一个排第几 → ?\n（两个都别用同一个来源猜：词编号随字变，位置编号随排位变）`,
+     h:`词表：${CHARS.map((c,i)=>c+" = "+i).join("　")}\n\n当前 ${ids.length} 个位置：\n${ids.map((id,p)=>`  位置 ${p} = 「${CHARS[id]}」`).join("\n")}\n\n最后一个位置是「${lastWord}」\n词编号：查上面的词表 → ?\n位置编号：${ids.length} 个位置从 0 数起，最后一个排第几 → ?\n（两个都别用同一个来源：词编号随字变，位置编号随排位变）`,
      parts:[{p:"a",f:"词编号",v:ids[L3],tol:1e-4},
             {p:"b",f:"位置编号",v:L3,tol:1e-4}]},
 
-    {k:"1",t:"X0：词与位置融合",f:`X0[${L3}][0]`,v:H.X0[L3][0],tol:8e-4,
+    {k:"1",f:`X0[${L3}][0]`,v:H.X0[L3][0],tol:8e-4,
      sub:`最后一个位置这一行、第 0 维；把上一题的编号当输入`,
      q:`X0[${L3}][0] = 词向量表的第 [编号] 行第 0 维 + 位置向量表的第 ${L3} 行第 0 维`,
-     h:`上一题的答案：编号 = ${ids[L3]}\n\n查词向量表 TOK[${ids[L3]}]：\n  ${W.tok[ids[L3]].map(v=>s4(v)).join("  ")}\n\n查位置向量表 POS[${L3}]：\n  ${W.pos[L3].map(v=>s4(v)).join("  ")}\n\nX0[${L3}][0] = (${s4(W.tok[ids[L3]][0])}) + (${s4(W.pos[L3][0])}) = ?`},
+     h:`上一题的答案：编号 = ${ids[L3]}\n\n查词向量表 wte[${ids[L3]}]：\n  ${W.tok[ids[L3]].map(v=>s4(v)).join("  ")}\n\n查位置向量表 wpe[${L3}]：\n  ${W.pos[L3].map(v=>s4(v)).join("  ")}\n\nX0[${L3}][0] = (${s4(W.tok[ids[L3]][0])}) + (${s4(W.pos[L3][0])}) = ?`},
 
-    {k:"2",t:"ln_1：LayerNorm1",f:`ln_1[${L3}][0]`,v:H.ln_1[L3][0],tol:8e-4,
+    {k:"2",f:`ln_1[${L3}][0]`,v:H.ln_1[L3][0],tol:8e-4,
      sub:`把上一题那一行整体归一化，取第 0 维`,
      q:"mean = Σx/8<br>var = Σ(x−mean)²/8<br>std = √(var+0.00001)<br>out₀ = (x₀−mean)/std",
      h:lnHint(H.X0[L3],H.ln1[L3],`X0[${L3}]（上一题给出的整行）`)},
 
-    {k:"3",t:"Q·K·V：给出三种视角",f:"Q、K、V 各算一格",
+    {k:"3",f:"Q、K、V 各算一格",
      sub:`同一行 ln_1[${L3}]，分别乘 Wq、Wk、Wv 的第 0 列——三张表、三列，公式一模一样`,
      q:"Q[i][j] = Σₖ ln_1[i][k] × Wq[k][j]　K、V 同理",
      h:`ln_1[${L3}] = ${H.ln_1[L3].map(v=>s4(v)).join("  ")}\n\nWq 第 0 列 = ${qCol.map(v=>s4(v)).join("  ")}\nWk 第 0 列 = ${kCol.map(v=>s4(v)).join("  ")}\nWv 第 0 列 = ${vCol.map(v=>s4(v)).join("  ")}\n\nQ：${terms(H.ln_1[L3],qCol)}\n  = ${n4(dotShown(H.ln_1[L3],qCol))}\n\nK：${terms(H.ln_1[L3],kCol)}\n  = ${n4(dotShown(H.ln_1[L3],kCol))}\n\nV：${terms(H.ln_1[L3],vCol)}\n  = ${n4(dotShown(H.ln_1[L3],vCol))}\n\n（三个都是「找什么 / 有什么 / 交出去什么」的同一套算法，只是换了一张权重表）`,
@@ -2147,55 +2242,120 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
             {p:"b",f:`K[${L3}][0]`,v:H.K[L3][0],tol:8e-4},
             {p:"c",f:`V[${L3}][0]`,v:H.V[L3][0],tol:8e-4}]},
 
-    {k:"4",t:"att：注意力分数",f:`att[${L3}][${kIdx}]`,v:H.raw[L3][kIdx],tol:8e-4,
+    {k:"4",f:`att[${L3}][${kIdx}]`,v:H.raw[L3][kIdx],tol:8e-4,
      sub:`最后一个位置看${kIdx===L3?"自己（就是它这一格）":`位置 ${kIdx}`}，点积再除以 √${D}（√${D} ≈ ${H.scale.toFixed(4)}）`,
      q:`att = (Q[${L3}] · K[${kIdx}]) / √${D}`,
      h:`Q[${L3}] = ${H.Q[L3].map(v=>s4(v)).join("  ")}\n\nK[${kIdx}] = ${kRow.map(v=>s4(v)).join("  ")}\n\n${terms(H.Q[L3],kRow)}\n= ${n4(dotShown(H.Q[L3],kRow))}（这是点积）\n\n再除以 √${D} = ${H.scale.toFixed(4)}\n= ?`},
 
-    {k:"5",t:"att：注意力权重",f:`att[${L3}][${kIdx}]`,v:H.A[L3][kIdx],tol:8e-4,
+    {k:"5",f:`att[${L3}][${kIdx}]`,v:H.A[L3][kIdx],tol:8e-4,
      sub:`和第 4 题同一格：位置 ${L3} 分给位置 ${kIdx} 的比例（第 5 步把 att 原地 softmax 成权重）`,
      q:`att = exp(att−max) / Σexp(att−max)`,
      h:`位置 ${L3} 这一行的 ${ids.length} 个 att（第 4 步的分数）：\n  ${H.masked[L3].map(v=>n4(v)).join("  ")}\n\n行最大值 max = ${n4(attMax)}（减去它是为了数值稳定，不影响结果）\n\n分子 exp(att−max)：\n${H.masked[L3].map((v,j)=>`  j=${j}: exp(${n4(v)} − ${n4(attMax)}) = ${pExps[j].toFixed(4)}`).join("\n")}\n\n分母 = 分子之和 = ${pDen.toFixed(4)}\n\natt[${L3}][${kIdx}] = 分子[${kIdx}] / 分母 = ${pExps[kIdx].toFixed(4)} / ${pDen.toFixed(4)} = ?`},
 
-    {k:"6",t:"y：汇总V",f:`y[${L3}][0]`,v:H.y[L3][0],tol:3e-3,
+    {k:"6",f:`y[${L3}][0]`,v:H.y[L3][0],tol:3e-3,
      sub:`上一题那 ${ids.length} 个权重 × ${ids.length} 个 V 的第 0 维，相加`,
      q:`y[i][j] = Σₜ att[i][t] × V[t][j]`,
      h:`att[${L3}] = ${H.A[L3].map(v=>v.toFixed(4)).join("  ")}\n\nV 第 0 列 = ${vCol.map(v=>s4(v)).join("  ")}\n\n${terms(H.A[L3],vCol)}\n\n= ?\n（注意：连乘 ${ids.length} 项，4 位小数会有约 0.001 的累积误差，差一点是正常的）`},
 
-    {k:"7",t:"X1：残差连接",f:`X1[${L3}][0]`,v:H.X1[L3][0],tol:1e-3,
+    {k:"7",f:`X1[${L3}][0]`,v:H.X1[L3][0],tol:1e-3,
      sub:"上一题的整行 × c_proj 的第 0 列，再加 X0 那一格",
      q:"proj[i][j] = Σₖ y[i][k] × c_proj[k][j]<br>X1 = X0 + proj（残差：把第 1 步的 X0 原样加回来）",
      h:`y[${L3}] = ${H.y[L3].map(v=>s4(v)).join("  ")}\n\nc_proj 第 0 列 = ${woCol.map(v=>s4(v)).join("  ")}\n\n${terms(H.y[L3],woCol)}\n= ${n4(dotShown(H.y[L3],woCol))}（这是 proj[${L3}][0]）\n\n再加第 1 题的 X0[${L3}][0] = ${s4(H.X0[L3][0])}\n\nX1[${L3}][0] = ?`},
 
-    {k:"8",t:"ln_2：LayerNorm2",f:`ln_2[${L3}][0]`,v:H.ln_2[L3][0],tol:8e-4,
+    {k:"8",f:`ln_2[${L3}][0]`,v:H.ln_2[L3][0],tol:8e-4,
      sub:"公式和第 2 题完全一样，输入换成上一题的 X1 那一行",
      q:"mean = Σx/8<br>var = Σ(x−mean)²/8<br>std = √(var+0.00001)<br>out₀ = (x₀−mean)/std",
      h:lnHint(H.X1[L3],ln2r,`X1[${L3}]（上一题那一行）`)},
 
-    {k:"9",t:"X2：送进前馈网络",f:`X2[${L3}][0]`,v:H.X2[L3][0],tol:1e-3,
+    {k:"9",f:`X2[${L3}][0]`,v:H.X2[L3][0],tol:1e-3,
      sub:"ln_2 那一行：W1 升维 → ReLU 归零负数 → W2 降维 → 加回 X1",
      q:"h1 = ln_2 · W1<br>h2 = ReLU(h1)<br>h3 = h2 · W2<br>X2 = X1 + h3",
      h:`h1 = ln_2[${L3}] · W1（升到 ${DFF} 维）= ${h1r.map(v=>s4(v)).join("  ")}\n\nReLU 之后 h2[${L3}] = ${h2r.map(v=>s4(v)).join("  ")}\n（负数已变成 0，乘多少都是 0）\n\nW2 第 0 列 = ${w2Col.map(v=>s4(v)).join("  ")}\n\n${terms(h2r,w2Col)}\n= ${n4(dotShown(h2r,w2Col))}（这是 h3[${L3}][0]）\n\n再加第 7 题的 X1[${L3}][0] = ${s4(H.X1[L3][0])}\n\nX2[${L3}][0] = ?`},
 
-    {k:"10",t:"ln_f：LayerNormF",f:`ln_f[${L3}][0]`,v:H.ln_f[L3][0],tol:8e-4,
+    {k:"10",f:`ln_f[${L3}][0]`,v:H.ln_f[L3][0],tol:8e-4,
      sub:"公式还是那个；出来的这一行里只有一个数继续往下走",
      q:"mean = Σx/8<br>var = Σ(x−mean)²/8<br>std = √(var+0.00001)<br>out₀ = (x₀−mean)/std",
      h:lnHint(H.X2[L3],ln3r,`X2[${L3}]（上一题那一行）`)},
 
-    {k:"11",t:"logits：词表出分",f:`logits[${topIdx}]（「${topCh}」的分数——模型最看好的字）`,v:H.logits[topIdx],tol:8e-4,
+    {k:"11",f:`logits[${topIdx}]（「${topCh}」的分数——模型最看好的字）`,v:H.logits[topIdx],tol:8e-4,
      sub:`最后一行（就是 h）· Wout 第 ${topIdx} 列（这一列专门给「${topCh}」打分）`,
      q:`logit = Σₖ h[k] × Wout[k][${topIdx}]`,
      h:`h = ln_f[${L3}]（上一题那一行）= ${H.last.map(v=>s4(v)).join("  ")}\n\nWout 第 ${topIdx} 列 = ${W.Wout.map(r=>s4(r[topIdx])).join("  ")}\n\n${terms(H.last,W.Wout.map(r=>r[topIdx]))}\n= ${n4(dotShown(H.last,W.Wout.map(r=>r[topIdx])))}\n\n= ?`},
 
-    {k:"12",t:"输出：概率分布",f:`probs[${topIdx}]（「${topCh}」的概率——就是模型的回答）`,v:softmaxRow(H.logits)[topIdx],tol:8e-4,
+    {k:"12",f:`probs[${topIdx}]（「${topCh}」的概率——就是模型的回答）`,v:softmaxRow(H.logits)[topIdx],tol:8e-4,
      sub:`${CHARS.length} 个 logit 一起 softmax；固定 T = 1、top-k = ${CHARS.length}（不跟第 12 步的滑块）`,
      q:`probs[i] = exp(z_i) / Σⱼ exp(z_j)　（T = 1 时温度不改变任何东西；${CHARS.length} 项全保留）`,     h:`${CHARS.length} 个 logit（上一题算出的是第 ${topIdx} 个，也就是最大的那个 ${n4(lgMax)}）：\n  ${CHARS.map((c,i)=>`${c}: ${s4(H.logits[i])}`).join("  ")}\n\n最大值 max = ${n4(lgMax)}（先都减掉它，数值更稳）\n\n分子 exp(z−max)：\n${CHARS.map((c,i)=>`  ${c}: ${lgExps[i].toFixed(4)}`).join("\n")}\n\n分母 = 分子之和 = ${lgDen.toFixed(4)}\n\nprobs[${topIdx}] = ${lgExps[topIdx].toFixed(4)} / ${lgDen.toFixed(4)} = ?\n（${CHARS.length} 个概率相加 = 1，可以拿这个自查）`}
   ];
 
+  // 手算对照每题用到的矩阵：只放「这道题要用的输入」（取自 W / H 的已有结果），
+  // 不放这道题要算出来的答案本身（比如第 2 题要算 ln_1，就只给 X0，不给 ln_1）。
+  // 折成 <details>，默认收起，展开即可查数，不用翻回前面的步骤。
+  const HC_MATS={
+    "0":[
+      {cap:`词表（编号 = 下标）`,tbl:`<table class="m"><tr><th class="rh">字</th>${CHARS.map((c,i)=>`<th>${i}</th>`).join("")}</tr><tr><th class="rh">编号</th>${CHARS.map((_,i)=>`<td>${i}</td>`).join("")}</tr></table>`},
+      {cap:`当前 ${ids.length} 个位置`,tbl:`<table class="m"><tr><th class="rh">位置</th>${ids.map((_,p)=>`<th>${p}</th>`).join("")}</tr><tr><th class="rh">字</th>${ids.map(id=>`<td>${CHARS[id]}</td>`).join("")}</tr></table>`}
+    ],
+    "1":[
+      {cap:`wte 词向量表（${CHARS.length}×${D}，行 = 字）`,tbl:mtable(W.tok,{rowLabels:CHARS,colLabels:dimLab})},
+      {cap:`wpe 位置向量表（4×${D}，行 = 位置）`,tbl:mtable(W.pos,{rowLabels:["0","1","2","3"],colLabels:dimLab})}
+    ],
+    "2":[
+      {cap:`X0（${ids.length}×${D}）`,tbl:mtable(H.X0,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "3":[
+      {cap:`ln_1（${ids.length}×${D}）`,tbl:mtable(H.ln_1,{rowLabels:rowLab,colLabels:dimLab})},
+      {cap:`Wq（${D}×${D}）`,tbl:mtable(W.Wq,{rowLabels:dimLab,colLabels:dimLab})},
+      {cap:`Wk（${D}×${D}）`,tbl:mtable(W.Wk,{rowLabels:dimLab,colLabels:dimLab})},
+      {cap:`Wv（${D}×${D}）`,tbl:mtable(W.Wv,{rowLabels:dimLab,colLabels:dimLab})}
+    ],
+    "4":[
+      {cap:`Q（${ids.length}×${D}，第 3 题的结果）`,tbl:mtable(H.Q,{rowLabels:rowLab,colLabels:dimLab})},
+      {cap:`K（${ids.length}×${D}，第 3 题的结果）`,tbl:mtable(H.K,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "5":[
+      {cap:`att 分数（${ids.length}×${ids.length}，第 4 题的结果，遮罩格为 −∞）`,tbl:`<table class="m"><tr><th></th>${rowLab.map(c=>`<th>${c}</th>`).join("")}</tr>${H.masked.map((row,i)=>`<tr><th class="rh">${rowLab[i]}</th>${row.map(v=>v===-Infinity?`<td class="mask">−∞</td>`:`<td>${n4(v)}</td>`).join("")}</tr>`).join("")}</table>`}
+    ],
+    "6":[
+      {cap:`att 权重（${ids.length}×${ids.length}，第 5 题的结果）`,tbl:mtable(H.A,{rowLabels:rowLab,colLabels:rowLab})},
+      {cap:`V（${ids.length}×${D}，第 3 题的结果）`,tbl:mtable(H.V,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "7":[
+      {cap:`y（${ids.length}×${D}，第 6 题的结果）`,tbl:mtable(H.y,{rowLabels:rowLab,colLabels:dimLab})},
+      {cap:`c_proj（${D}×${D}）`,tbl:mtable(W.c_proj,{rowLabels:dimLab,colLabels:dimLab})},
+      {cap:`X0（${ids.length}×${D}，第 1 题的结果）`,tbl:mtable(H.X0,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "8":[
+      {cap:`X1（${ids.length}×${D}，第 7 题的结果）`,tbl:mtable(H.X1,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "9":[
+      {cap:`ln_2（${ids.length}×${D}，第 8 题的结果）`,tbl:mtable(H.ln_2,{rowLabels:rowLab,colLabels:dimLab})},
+      {cap:`W1（${D}×${DFF}）`,tbl:mtable(W.W1,{rowLabels:dimLab,colLabels:midLab})},
+      {cap:`W2（${DFF}×${D}）`,tbl:mtable(W.W2,{rowLabels:midLab,colLabels:dimLab})},
+      {cap:`X1（${ids.length}×${D}，第 7 题的结果）`,tbl:mtable(H.X1,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "10":[
+      {cap:`X2（${ids.length}×${D}，第 9 题的结果）`,tbl:mtable(H.X2,{rowLabels:rowLab,colLabels:dimLab})}
+    ],
+    "11":[
+      {cap:`h = ln_f 的最后一行（${D} 维，第 10 题的结果）`,tbl:`<table class="m"><tr><th></th>${dimLab.map(j=>`<th>${j}</th>`).join("")}</tr><tr><th class="rh">h</th>${H.last.map(v=>`<td>${n4(v)}</td>`).join("")}</tr></table>`},
+      {cap:`Wout（${D}×${CHARS.length}）`,tbl:mtable(W.Wout,{rowLabels:dimLab,colLabels:CHARS})}
+    ],
+    "12":[
+      {cap:`logits（${CHARS.length} 个字，第 11 题的结果）`,tbl:`<table class="m"><tr><th class="rh">字</th>${CHARS.map(c=>`<th>${c}</th>`).join("")}</tr><tr><th class="rh">logit</th>${H.logits.map(v=>`<td>${n4(v)}</td>`).join("")}</tr></table>`}
+    ]
+  };
+  function hcData(k){
+    const items=HC_MATS[k]||[];
+    if(!items.length) return "";
+    return `<details class="hcdata"><summary>本步要用到的数据（${items.length} 项）</summary>
+      <div class="hcdata-in">${items.map(it=>`<div class="hcdata-mat"><div class="hcdata-cap">${it.cap}</div><div class="hcdata-tbl">${it.tbl}</div></div>`).join("")}</div>
+    </details>`;
+  }
+
   const handWrap=`<div class="qa-divider" id="hctop" style="border-top-width:2px">
     <span class="qa-badge" style="color:#2f6b4f;background:#f4f7f3;border-color:#bcd6c2">动手练习</span>
     <h2>手算对照</h2>
-    <p>拿纸笔或计算器算，把结果填进来，页面会告诉你对不对。每一步都标了「用哪几个数」，展开提示可以看到中间量。填 4 位小数就够。</p>
+    <p>拿纸笔或计算器算，把结果填进来，页面会告诉你对不对。每题下面有两个折叠：<b>左边「本步要用到的数据」</b>列出这道题要用到的表（只列输入，不列要算的答案），<b>右边「看提示」</b>写着要用的数和中间量——不用再翻回前面的步骤。填 4 位小数就够。</p>
   </div><section class="step" id="hc">
     <div class="stephead"><span class="num">✓</span><h2>手算对照 · 一步一题</h2></div>
     <p>建议按 <b>第 0 步 → 第 12 步</b> 的顺序做，每一题都要用上一题的答案。填完按回车或点空白处即判定。</p>
@@ -2204,7 +2364,7 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
     ${HCHECKS.map(c=>{
       const ps=hcParts(c), one=ps.length===1;
       return `<div class="hc" data-hc="${c.k}">
-      <h4><span class="code">第 ${c.k} 步</span>${c.t}${one?`<span class="tg">${c.f}</span>`:""}</h4>
+      <h4><span class="code">第 ${c.k} 步</span>${stepTitle(c.k)}${one?`<span class="tg">${c.f}</span>`:""}</h4>
       <p class="dim" style="margin:2px 0 4px">${c.sub}</p>
       <p class="q">${c.q}</p>
       ${ps.map(pt=>`<div class="row">
@@ -2212,9 +2372,12 @@ X2 = X1 + h3　　　　残差，与第 7 步同一个套路</div>
         <input type="text" inputmode="decimal" placeholder="填你的答案" data-hc-in="${c.k}${pt.p?":"+pt.p:""}">
         <span class="verdict hintonly" data-hc-out="${c.k}${pt.p?":"+pt.p:""}">还没填</span>
       </div>`).join("")}
-      <details><summary>看要用哪几个数 / 看提示</summary>
-        <div class="hint">${c.h}</div>
-      </details>
+      <div class="hc-tools">
+        ${hcData(c.k)}
+        <details class="hchint"><summary>看提示</summary>
+          <div class="hint">${c.h}</div>
+        </details>
+      </div>
     </div>`;}).join("")}
     <div class="hcscore">
       已答对 <b id="hcDone">0</b> / ${HCHECKS.length} 题
@@ -2489,6 +2652,7 @@ document.addEventListener("click",e=>{
         :kind==="S"?probeAtt(current,i,j)
         :kind==="A"?probeA(current,i,j)
         :kind==="H"?probeY(current,i,j)
+        :kind==="P7"?probeProjOut(current,i,j)
         :kind==="R7"?probeResid(current,i,j)
         :kind==="F1"?probeFF1(current,i,j)
         :kind==="F2"?probeReLU(current,i,j)
